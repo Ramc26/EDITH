@@ -1,0 +1,19 @@
+[project]
+name = "edith"
+version = "0.1.0"
+description = "EDITH: Even Dead, I'm The Hero - Work Intelligence Hub"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "langgraph",
+    "langchain-ollama",
+    "chromadb",
+    "pydantic",
+    "jinja2",
+    "rich",
+]
+
+[tool.uv]
+dev-dependencies = []

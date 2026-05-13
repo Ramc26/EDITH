@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDITH</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/style.css" rel="stylesheet">
+</head>
+<body class="app-shell">
+<div class="app-grid">
+    <header class="masthead">
+        <div class="brand-lockup">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="edithLogo" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#ffe066"/>
+                            <stop offset="45%" stop-color="#f5b417"/>
+                            <stop offset="100%" stop-color="#8f4f06"/>
+                        </linearGradient>
+                        <radialGradient id="edithHalo" cx="50%" cy="50%" r="55%">
+                            <stop offset="0%" stop-color="#ffe9a8" stop-opacity="0.6"/>
+                            <stop offset="100%" stop-color="#f5b417" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <circle class="logo-halo" cx="32" cy="32" r="30" fill="url(#edithHalo)"/>
+                    <path class="logo-shield" d="M32 5 L59 32 L32 59 L5 32 Z" fill="url(#edithLogo)" stroke="#5a3a08" stroke-width="0.6"/>
+                    <path d="M13 32 L32 16 L51 32 L32 48 Z" fill="#0a0a0e" opacity="0.78"/>
+                    <rect class="logo-slit" x="18" y="30" width="28" height="4.2" rx="1.8" fill="#ffd76b"/>
+                    <circle class="logo-pupil" cx="32" cy="32.1" r="2.1" fill="#0a0a0e"/>
+                </svg>
+            </span>
+            <div class="brand-text">
+                <h1 class="brand-title">EDITH<span class="brand-dot">.</span></h1>
+                <p class="brand-subtle">Even Dead, I'm The Hero · self-correcting RAG · offline-first</p>
+            </div>
+        </div>
+        <div class="masthead-stats" id="masteadStats">
+            <span class="stat-chip"><span class="stat-dot"></span><span id="memCount">…</span> logs in memory</span>
+            <span class="stat-chip stat-chip-soft">Gemma · Chroma · Ollama</span>
+        </div>
+    </header>
+
+    <nav class="side-nav" role="tablist" aria-label="Primary">
+        <button type="button" class="side-nav-btn active text-start w-100" role="tab" data-bs-toggle="tab" data-bs-target="#pane-workspace">
+            <span class="lbl"><span class="nav-glyph">◧</span>Workspace</span>
+            <span class="hint">Versions, models, repos, deploy</span>
+        </button>
+        <button type="button" class="side-nav-btn text-start w-100" role="tab" data-bs-toggle="tab" data-bs-target="#pane-lookup">
+            <span class="lbl"><span class="nav-glyph">⌗</span>Stack lookup</span>
+            <span class="hint">Filter by Python + TensorFlow</span>
+        </button>
+        <button type="button" class="side-nav-btn text-start w-100" role="tab" data-bs-toggle="tab" data-bs-target="#pane-chat">
+            <span class="lbl"><span class="nav-glyph">◉</span>Assistant</span>
+            <span class="hint">Questions & follow-ups</span>
+        </button>
+        <div class="side-nav-foot">
+            <span class="tiny muted">Shortcuts</span>
+            <kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> newline
+        </div>
+    </nav>
+
+    <main class="content-area tab-content">
+
+        <!-- WORKSPACE -->
+        <div class="tab-pane fade show active" id="pane-workspace">
+            <article class="panel panel-scroll">
+                <div class="panel-body">
+                    <h2 class="panel-title">Save a work entry</h2>
+                    <p class="panel-lead small text-secondary mb-4">Separate <strong>stack facts</strong> (Python / TF / models you upgraded) from free-form notes. That powers exact “list everything on TF 2.16 + Python 3.11” queries without relying on the LLM.</p>
+
+                    <div class="segmented mb-4">
+                        <input type="radio" class="btn-check" name="logMode" id="modeNew" autocomplete="off" checked>
+                        <label class="seg-btn" for="modeNew">New</label>
+                        <input type="radio" class="btn-check" name="logMode" id="modeEdit" autocomplete="off">
+                        <label class="seg-btn" for="modeEdit">Edit saved</label>
+                    </div>
+
+                    <div id="editRow" class="d-none mb-4">
+                        <div class="row g-2 mb-2">
+                            <div class="col-lg-9">
+                                <label class="form-label label-quiet">Existing entry</label>
+                                <select id="entryPick" class="form-select form-control-dark"></select>
+                            </div>
+                            <div class="col-lg-3 d-flex align-items-end gap-2">
+                                <button type="button" id="btnLoadEntry" class="btn btn-gold-outline flex-grow-1">Load</button>
+                            </div>
+                        </div>
+                        <div id="editBanner" class="edit-banner d-none">
+                            <span class="edit-banner-label">Editing</span>
+                            <code id="editBannerId" class="edit-banner-id"></code>
+                            <span id="editBannerMeta" class="edit-banner-meta tiny muted"></span>
+                        </div>
+                    </div>
+                    <input type="hidden" id="entryId" value="">
+
+                    <section class="field-section mb-4">
+                        <h3 class="section-label">① Stack / upgrade</h3>
+                        <div class="row g-3">
+                            <div class="col-md-6 col-lg-4">
+                                <label class="form-label label-quiet">Python version</label>
+                                <input type="text" id="pythonVersion" class="form-control form-control-dark" placeholder="e.g. 3.11" autocomplete="off">
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <label class="form-label label-quiet">TensorFlow version</label>
+                                <input type="text" id="tensorflowVersion" class="form-control form-control-dark" placeholder="2.16, tf216, tf_216 …" autocomplete="off">
+                            </div>
+                            <div class="col-lg-4">
+                                <label class="form-label label-quiet">Work date</label>
+                                <input type="date" id="workDate" class="form-control form-control-dark">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label label-quiet">Models / services touched <span class="text-muted fw-normal">(comma or newline)</span></label>
+                                <textarea id="mlModels" class="form-control form-control-dark" rows="3" placeholder="skyc, dkyc, fr-flask-pp-2.4 inference, …"></textarea>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="field-section mb-4">
+                        <h3 class="section-label">② Repos & URLs</h3>
+                        <div class="row g-3">
+                            <div class="col-lg-6">
+                                <label class="form-label label-quiet">Repo names</label>
+                                <input type="text" id="repos" class="form-control form-control-dark" placeholder="comma-separated Git repo or service ids">
+                            </div>
+                            <div class="col-lg-6">
+                                <label class="form-label label-quiet">URLs</label>
+                                <input type="text" id="links" class="form-control form-control-dark" placeholder="GitLab tree, MR, ticket links …">
+                            </div>
+                            <div class="col-lg-6">
+                                <label class="form-label label-quiet">Branch <span class="tiny muted">(optional)</span></label>
+                                <input type="text" id="branch" class="form-control form-control-dark" placeholder="e.g. master_tf216_py310">
+                            </div>
+                            <div class="col-lg-6">
+                                <label class="form-label label-quiet">Tags</label>
+                                <input type="text" id="tags" class="form-control form-control-dark" placeholder="dkyc, upgrade, inference …">
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="field-section mb-4">
+                        <h3 class="section-label">③ Deployment status</h3>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label label-quiet">Status</label>
+                                <select id="deployed" class="form-select form-control-dark">
+                                    <option value="">Unknown</option>
+                                    <option value="not_deployed">Not Deployed</option>
+                                    <option value="sent_for_deployment">Sent for deployment</option>
+                                    <option value="deployed">Deployed</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label label-quiet">Cluster</label>
+                                <input type="text" id="cluster" class="form-control form-control-dark" placeholder="cluster name">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label label-quiet">Kubernetes namespace</label>
+                                <input type="text" id="namespace" class="form-control form-control-dark" placeholder="namespace">
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="field-section mb-4">
+                        <h3 class="section-label">④ Notes</h3>
+                        <label class="form-label label-quiet">Context, risks, rollout plan…</label>
+                        <textarea id="summary" class="form-control form-control-dark" rows="4" placeholder="Optional if stack fields above are enough."></textarea>
+                    </section>
+
+                    <button type="button" id="btnSync" class="btn btn-gold btn-lg w-100">Save entry</button>
+                    <div id="logStatus" class="feedback-msg mt-3 d-none"></div>
+                </div>
+            </article>
+        </div>
+
+        <!-- LOOKUP -->
+        <div class="tab-pane fade" id="pane-lookup">
+            <article class="panel panel-scroll">
+                <div class="panel-body">
+                    <h2 class="panel-title">Stack lookup</h2>
+                    <p class="panel-lead small text-secondary mb-4">Reads stored <code class="quiet-code">python_norm</code> + <code class="quiet-code">tensorflow_norm</code>. Re-save older rows once (Workspace → Edit) so versions are populated.</p>
+                    <div class="row g-3 align-items-end mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label label-quiet">Python equals</label>
+                            <input type="text" id="lookupPy" class="form-control form-control-dark" placeholder="3.11">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label label-quiet">TensorFlow equals</label>
+                            <input type="text" id="lookupTf" class="form-control form-control-dark" placeholder="2.16 / tf216">
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" id="btnLookup" class="btn btn-gold w-100">Run lookup</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="table table-dark table-hover table-sm mb-0" id="lookupTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Repos</th>
+                                    <th>Models/services</th>
+                                    <th>Py</th>
+                                    <th>TF</th>
+                                    <th>Deploy</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="lookupBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="small text-muted mt-3 mb-0" id="lookupEmpty"></p>
+                </div>
+            </article>
+        </div>
+
+        <!-- CHAT -->
+        <div class="tab-pane fade" id="pane-chat">
+            <article class="panel panel-chat p-0 d-flex flex-column">
+                <div class="panel-chat-head">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h2 class="panel-title mb-0">Assistant</h2>
+                        <span class="scanline" aria-hidden="true"></span>
+                    </div>
+                    <p class="small text-secondary mb-0">Self-correcting RAG · streaming reasoning · collapsible details</p>
+                </div>
+                <div id="chatScroll" class="chat-scroll flex-grow-1"></div>
+                <div class="panel-chat-compose">
+                    <label class="form-label label-quiet mb-2">Your message</label>
+                    <div class="input-group gap-2 flex-nowrap align-items-start">
+                        <textarea id="chatInput" class="form-control form-control-dark flex-grow-1" rows="2" placeholder='Try: “did I upgrade fr-flask-pp-2.4 to TF 2.16?”'></textarea>
+                        <button type="button" id="btnSend" class="btn btn-gold align-self-stretch px-4">
+                            <span class="btn-send-label">Send</span>
+                            <span class="btn-send-glow"></span>
+                        </button>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <span class="tiny muted">Follow-ups reuse this thread.</span>
+                        <button type="button" id="btnClearChat" class="btn btn-link btn-sm text-secondary p-0 tiny">Clear</button>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <aside class="meta-rail" aria-label="Context rail">
+        <section class="rail-card">
+            <h3 class="rail-title">Pipeline</h3>
+            <ul class="rail-flow">
+                <li><span class="dot"></span><span>Plan</span></li>
+                <li><span class="dot"></span><span>Retrieve</span></li>
+                <li><span class="dot"></span><span>Grade docs</span></li>
+                <li><span class="dot"></span><span>Generate</span></li>
+                <li><span class="dot"></span><span>Grade answer</span></li>
+            </ul>
+            <p class="tiny muted mb-0">If grading fails, EDITH rewrites the query or regenerates — once each.</p>
+        </section>
+        <section class="rail-card">
+            <h3 class="rail-title">Try asking</h3>
+            <button type="button" class="rail-chip" data-fill="did we upgrade skyc to TF 2.16?">did we upgrade skyc to TF 2.16?</button>
+            <button type="button" class="rail-chip" data-fill="list every repo on python 3.11 and tf 2.16">list every repo on python 3.11 and tf 2.16</button>
+            <button type="button" class="rail-chip" data-fill="how are we loading dkyc models?">how are we loading dkyc models?</button>
+        </section>
+        <section class="rail-card rail-card-soft">
+            <h3 class="rail-title">Latest log</h3>
+            <p class="tiny muted mb-1" id="railLatestDate">—</p>
+            <p class="small mb-0" id="railLatestSummary">Save your first entry on Workspace to see it here.</p>
+        </section>
+    </aside>
+
+    <footer class="app-footer">
+        <span class="foot-left">
+            <svg class="reactor" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <circle cx="8" cy="8" r="6" fill="#f5b417"/>
+                <circle cx="8" cy="8" r="3" fill="#0a0a0e"/>
+                <circle cx="8" cy="8" r="1.4" fill="#ffe066"/>
+            </svg>
+            EDITH · local-first RAG · v0.2
+        </span>
+        <span class="foot-right">
+            <span class="foot-tag">Forged in a cave, from a Bunch of scraps —</span>
+            <strong class="foot-handle" data-glitch="@itsmeramc"><a href="https://bikkina.vercel.app" target="_blank" rel="noopener noreferrer">@itsmeramc ↗</a></strong>
+        </span>
+    </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const chatMessages = [];
+
+const DEPLOY_LABEL = {
+    deployed: 'Deployed',
+    not_deployed: 'Not Deployed',
+    sent_for_deployment: 'Sent for deployment',
+};
+
+function deployLabel(v) {
+    if (!v) return 'Unknown';
+    if (DEPLOY_LABEL[v]) return DEPLOY_LABEL[v];
+    if (v === true) return 'Deployed';
+    if (v === false) return 'Not Deployed';
+    return String(v);
+}
+
+function deployedValue() {
+    const v = document.getElementById('deployed').value;
+    if (!v) return null;
+    return v;
+}
+
+function splitLinesOrComma(raw) {
+    if (!raw || !raw.trim()) return '';
+    const parts = [];
+    raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean).forEach(p => parts.push(p));
+    return parts.join(', ');
+}
+
+function buildLogPayload() {
+    const workDate = document.getElementById('workDate').value;
+    const mlRaw = document.getElementById('mlModels').value;
+    const payload = {
+        summary: document.getElementById('summary').value.trim(),
+        repos: document.getElementById('repos').value,
+        links: document.getElementById('links').value,
+        tags: document.getElementById('tags').value,
+        python_version: document.getElementById('pythonVersion').value.trim() || null,
+        tensorflow_version: document.getElementById('tensorflowVersion').value.trim() || null,
+        ml_models: splitLinesOrComma(mlRaw),
+        branch: document.getElementById('branch').value.trim() || null,
+        cluster: document.getElementById('cluster').value.trim() || null,
+        namespace: document.getElementById('namespace').value.trim() || null,
+    };
+    const dep = deployedValue();
+    if (dep !== null) payload.deployed = dep;
+    if (workDate) payload.work_date = workDate;
+    const eid = document.getElementById('entryId').value.trim();
+    if (eid) payload.entry_id = eid;
+    return payload;
+}
+
+document.getElementById('btnSync').addEventListener('click', saveUpdate);
+document.getElementById('modeNew').addEventListener('change', onModeChange);
+document.getElementById('modeEdit').addEventListener('change', onModeChange);
+document.getElementById('btnLoadEntry').addEventListener('click', loadSelectedEntry);
+document.getElementById('btnSend').addEventListener('click', sendChat);
+document.getElementById('btnClearChat').addEventListener('click', clearChat);
+document.getElementById('btnLookup').addEventListener('click', runLookup);
+
+function onModeChange() {
+    const edit = document.getElementById('modeEdit').checked;
+    document.getElementById('editRow').classList.toggle('d-none', !edit);
+    const banner = document.getElementById('editBanner');
+    if (banner) banner.classList.add('d-none');
+    if (!edit) document.getElementById('entryId').value = '';
+}
+
+async function refreshEntryList() {
+    const sel = document.getElementById('entryPick');
+    sel.innerHTML = '<option value="">— choose —</option>';
+    try {
+        const res = await fetch('/api/entries?limit=80');
+        const rows = await res.json();
+        for (const r of rows) {
+            const opt = document.createElement('option');
+            opt.value = r.entry_id;
+            const stack = [r.python_version && ('py'+r.python_version), r.tensorflow_version && ('tf'+r.tensorflow_version)].filter(Boolean).join(' ');
+            opt.textContent = (r.work_date || '?') + ' · ' + stack + ' — ' + (r.summary || '(no summary)').slice(0, 56);
+            sel.appendChild(opt);
+        }
+    } catch (_) {}
+}
+
+document.querySelector('button.side-nav-btn[data-bs-target="#pane-workspace"]').addEventListener('shown.bs.tab', refreshEntryList);
+
+async function loadSelectedEntry() {
+    const id = document.getElementById('entryPick').value;
+    if (!id) return;
+    const status = document.getElementById('logStatus');
+    status.className = 'feedback-msg mt-3';
+    const banner = document.getElementById('editBanner');
+    try {
+        const res = await fetch('/api/entry/' + encodeURIComponent(id));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const d = await res.json();
+        document.getElementById('entryId').value = d.entry_id || '';
+        document.getElementById('summary').value = d.summary || '';
+        document.getElementById('repos').value = (d.repos || []).join(', ');
+        document.getElementById('links').value = (d.links || []).join(', ');
+        document.getElementById('tags').value = (d.tags || []).join(', ');
+        document.getElementById('pythonVersion').value = d.python_version || '';
+        document.getElementById('tensorflowVersion').value = d.tensorflow_version || '';
+        document.getElementById('mlModels').value = (d.ml_models || []).join('\n');
+        document.getElementById('workDate').value = d.work_date || '';
+        document.getElementById('branch').value = d.branch || '';
+        const dep = document.getElementById('deployed');
+        const depVal = typeof d.deployed === 'string' ? d.deployed
+                     : d.deployed === true ? 'deployed'
+                     : d.deployed === false ? 'not_deployed'
+                     : '';
+        dep.value = depVal || '';
+        document.getElementById('cluster').value = d.cluster || '';
+        document.getElementById('namespace').value = d.namespace || '';
+
+        // Banner: show which entry is being edited + which fields had values
+        document.getElementById('editBannerId').textContent = d.entry_id || '—';
+        const filled = [];
+        if ((d.summary || '').trim()) filled.push('notes');
+        if ((d.repos || []).length) filled.push('repos');
+        if ((d.ml_models || []).length) filled.push('models');
+        if ((d.tags || []).length) filled.push('tags');
+        if ((d.links || []).length) filled.push('links');
+        if (d.python_version) filled.push('python');
+        if (d.tensorflow_version) filled.push('tf');
+        if (d.branch) filled.push('branch');
+        if (d.deployed) filled.push('deploy status');
+        if (d.cluster) filled.push('cluster');
+        if (d.namespace) filled.push('namespace');
+        const metaBits = [];
+        if (d.work_date) metaBits.push(d.work_date);
+        metaBits.push(filled.length ? `populated: ${filled.join(', ')}` : 'no fields filled on the original entry');
+        document.getElementById('editBannerMeta').textContent = ' · ' + metaBits.join(' · ');
+        banner.classList.remove('d-none');
+
+        status.classList.remove('d-none', 'is-error');
+        status.classList.add('is-ok');
+        status.textContent = 'Loaded ' + (d.entry_id || id);
+        setTimeout(() => status.classList.add('d-none'), 2500);
+    } catch (e) {
+        status.classList.remove('d-none', 'is-ok');
+        status.classList.add('is-error');
+        status.textContent = 'Load failed: ' + (e.message || 'unknown');
+        banner.classList.add('d-none');
+    }
+}
+
+async function saveUpdate() {
+    const btn = document.getElementById('btnSync');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    const status = document.getElementById('logStatus');
+    status.className = 'feedback-msg mt-3';
+    status.classList.add('d-none');
+    try {
+        const payload = buildLogPayload();
+        const wasUpdate = !!payload.entry_id;
+        const res = await fetch('/api/log', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : (data.detail?.[0]?.msg || res.statusText));
+        status.classList.remove('d-none', 'is-error');
+        status.classList.add('is-ok');
+        status.textContent = 'Saved · ' + data.entry_id;
+        if (!wasUpdate) {
+            document.getElementById('summary').value = '';
+            document.getElementById('repos').value = '';
+            document.getElementById('mlModels').value = '';
+            document.getElementById('branch').value = '';
+            document.getElementById('entryId').value = '';
+            document.getElementById('modeNew').checked = true;
+            onModeChange();
+        } else {
+            const meta = document.getElementById('editBannerMeta');
+            if (meta) meta.textContent = ' · saved just now';
+        }
+    } catch (e) {
+        status.classList.remove('d-none', 'is-ok');
+        status.classList.add('is-error');
+        status.textContent = e.message || 'Save failed';
+    }
+    btn.disabled = false;
+    btn.textContent = 'Save entry';
+    refreshEntryList();
+}
+
+async function runLookup() {
+    const py = document.getElementById('lookupPy').value.trim();
+    const tf = document.getElementById('lookupTf').value.trim();
+    const body = document.getElementById('lookupBody');
+    const emptyEl = document.getElementById('lookupEmpty');
+    body.innerHTML = '';
+    emptyEl.textContent = '';
+    if (!py && !tf) {
+        emptyEl.textContent = 'Fill at least one stack field.';
+        return;
+    }
+    const qp = new URLSearchParams();
+    qp.set('limit', '120');
+    if (py) qp.set('python', py);
+    if (tf) qp.set('tensorflow', tf);
+    const res = await fetch('/api/match?' + qp.toString());
+    const rows = await res.json();
+    if (!rows.length) {
+        emptyEl.textContent = 'No rows match those normalized versions.';
+        return;
+    }
+    for (const r of rows) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="tiny">${escapeHtml(r.work_date || '—')}</td>
+            <td class="tiny">${escapeHtml((r.repos || []).slice(0, 3).join(', ') || '—')}</td>
+            <td class="tiny">${escapeHtml((r.ml_models || []).join(', ') || '—')}</td>
+            <td class="tiny mono">${escapeHtml(r.python_norm || '—')}</td>
+            <td class="tiny mono">${escapeHtml(r.tensorflow_norm || '—')}</td>
+            <td class="tiny">${escapeHtml(deployLabel(r.deployed) === 'Unknown' ? '—' : deployLabel(r.deployed))}</td>
+            <td><button type="button" class="btn btn-outline-light btn-sm py-0 px-2 tiny use-row" data-id="${escapeAttr(r.entry_id)}">Edit</button></td>
+        `;
+        body.appendChild(tr);
+    }
+    body.querySelectorAll('.use-row').forEach(b => {
+        b.addEventListener('click', () => {
+            switchToWorkspaceEdit(b.dataset.id);
+        });
+    });
+}
+
+function escapeHtml(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+}
+function escapeAttr(s) {
+    return String(s ?? '').replace(/"/g,'&quot;');
+}
+
+function switchToWorkspaceEdit(entryId) {
+    const pane = document.querySelector('button.side-nav-btn[data-bs-target="#pane-workspace"]');
+    bootstrap.Tab.getOrCreateInstance(pane).show();
+    document.getElementById('modeEdit').checked = true;
+    onModeChange();
+    refreshEntryList().then(() => {
+        document.getElementById('entryPick').value = entryId;
+        loadSelectedEntry();
+    });
+}
+
+function renderStructuredCard(s) {
+    const box = document.createElement('div');
+    box.className = 'structured-card mt-1';
+    const dep = deployLabel(s.deployed);
+    const entryIds = (s.entry_ids && s.entry_ids.length) ? s.entry_ids.join(', ') : '';
+    const rows = [
+        ['Headline', s.headline || '—'],
+        ['Details', s.details || '—'],
+        ['Python', s.python_version || '—'],
+        ['TensorFlow', s.tensorflow_version || '—'],
+        ['Models / services', (s.models && s.models.length) ? s.models.join(', ') : '—'],
+        ['Work dates', (s.work_dates && s.work_dates.length) ? s.work_dates.join(', ') : '—'],
+        ['Repos', (s.repos && s.repos.length) ? s.repos.join(', ') : '—'],
+        ['Branch', s.branch || '—'],
+        ['Deploy status', dep],
+        ['Cluster', s.cluster || '—'],
+        ['Namespace', s.namespace || '—'],
+        ['Links', (s.links && s.links.length) ? s.links.join('\n') : '—'],
+    ];
+    if (entryIds) rows.push(['Source entries', entryIds]);
+    const dl = document.createElement('dl');
+    dl.className = 'row structured-dl mb-0';
+    for (const [k, v] of rows) {
+        const dt = document.createElement('dt');
+        dt.className = 'col-sm-4 text-secondary';
+        dt.textContent = k;
+        const dd = document.createElement('dd');
+        dd.className = 'col-sm-8 user-select-all';
+        dd.style.whiteSpace = 'pre-wrap';
+        dd.textContent = v;
+        dl.appendChild(dt);
+        dl.appendChild(dd);
+    }
+    box.appendChild(dl);
+    return box;
+}
+
+function appendChatBubble(role, bodyEl, extraClass = '') {
+    const wrap = document.createElement('div');
+    wrap.className = 'chat-msg ' + (role === 'user' ? 'chat-msg-user' : 'chat-msg-ai');
+    const inner = document.createElement('div');
+    inner.className = 'chat-bubble' + (extraClass ? ' ' + extraClass : '');
+    inner.appendChild(bodyEl);
+    wrap.appendChild(inner);
+    document.getElementById('chatScroll').appendChild(wrap);
+    scrollChatToEnd();
+    return { wrap, inner };
+}
+
+function scrollChatToEnd() {
+    const sc = document.getElementById('chatScroll');
+    sc.scrollTop = sc.scrollHeight;
+}
+
+function appendUserText(text) {
+    const p = document.createElement('div');
+    p.className = 'mb-0';
+    p.textContent = text;
+    appendChatBubble('user', p);
+}
+
+function createAssistantSlot() {
+    const root = document.createElement('div');
+    root.className = 'assistant-slot';
+
+    // Status pill (live updates: Searching memory…, Thinking aloud…, etc.)
+    const status = document.createElement('div');
+    status.className = 'status-pill';
+    status.innerHTML = '<span class="status-dot"></span><span class="status-text">Starting up…</span>';
+    root.appendChild(status);
+
+    // Thinking panel (collapsible)
+    const thinkDetails = document.createElement('details');
+    thinkDetails.className = 'collapsible-panel thinking-panel mt-2';
+    thinkDetails.open = true;
+    const thinkSummary = document.createElement('summary');
+    thinkSummary.className = 'collapsible-summary';
+    thinkSummary.innerHTML = '<span class="cp-chev">▾</span><span class="cp-label">Thinking</span><span class="cp-meta tiny muted">streaming…</span>';
+    thinkDetails.appendChild(thinkSummary);
+    const thinkBody = document.createElement('div');
+    thinkBody.className = 'thinking-body';
+    const cursor = document.createElement('span');
+    cursor.className = 'thinking-cursor';
+    cursor.textContent = '▍';
+    thinkBody.appendChild(cursor);
+    thinkDetails.appendChild(thinkBody);
+    root.appendChild(thinkDetails);
+
+    // Friendly summary (always visible after final)
+    const summaryWrap = document.createElement('div');
+    summaryWrap.className = 'answer-summary mt-3 d-none';
+    root.appendChild(summaryWrap);
+
+    // Details (collapsible, closed by default)
+    const detailsBlock = document.createElement('details');
+    detailsBlock.className = 'collapsible-panel details-panel mt-2 d-none';
+    const detailsSummary = document.createElement('summary');
+    detailsSummary.className = 'collapsible-summary';
+    detailsSummary.innerHTML = '<span class="cp-chev">▸</span><span class="cp-label">Details</span><span class="cp-meta tiny muted">tap to expand</span>';
+    detailsBlock.appendChild(detailsSummary);
+    const detailsBody = document.createElement('div');
+    detailsBody.className = 'details-body';
+    detailsBlock.appendChild(detailsBody);
+    root.appendChild(detailsBlock);
+
+    return { root, status, thinkDetails, thinkBody, thinkCursor: cursor, summaryWrap, detailsBlock, detailsBody };
+}
+
+function setStatus(slot, text) {
+    if (!text) return;
+    const node = slot.status.querySelector('.status-text');
+    if (node) node.textContent = text;
+}
+
+function appendThinkingDelta(slot, delta) {
+    if (!delta) return;
+    const cursor = slot.thinkCursor;
+    const textNode = document.createTextNode(delta);
+    cursor.parentNode.insertBefore(textNode, cursor);
+    const body = slot.thinkBody;
+    if (body.scrollHeight - body.scrollTop - body.clientHeight < 40) {
+        body.scrollTop = body.scrollHeight;
+    }
+    scrollChatToEnd();
+}
+
+function resetThinkingPanel(slot) {
+    const cursor = slot.thinkCursor;
+    while (slot.thinkBody.firstChild && slot.thinkBody.firstChild !== cursor) {
+        slot.thinkBody.removeChild(slot.thinkBody.firstChild);
+    }
+    if (!cursor.isConnected) {
+        slot.thinkBody.appendChild(cursor);
+    }
+    const meta = slot.thinkDetails.querySelector('.cp-meta');
+    if (meta) meta.textContent = 're-thinking…';
+}
+
+function finalizeAssistantSlot(slot, data) {
+    const s = data.structured || {};
+
+    // remove cursor and dim the "streaming…" tag
+    slot.thinkCursor.remove();
+    const meta = slot.thinkDetails.querySelector('.cp-meta');
+    if (meta) meta.textContent = 'tap to collapse';
+    slot.thinkDetails.open = false;
+    const tchev = slot.thinkDetails.querySelector('.cp-chev');
+    if (tchev) tchev.textContent = '▸';
+    slot.thinkDetails.addEventListener('toggle', () => {
+        const c = slot.thinkDetails.querySelector('.cp-chev');
+        if (c) c.textContent = slot.thinkDetails.open ? '▾' : '▸';
+    });
+
+    // hide status pill
+    slot.status.classList.add('status-done');
+    slot.status.querySelector('.status-text').textContent = 'Done.';
+    setTimeout(() => slot.status.classList.add('d-none'), 600);
+
+    // Friendly summary
+    const summaryText = (s.summary && s.summary.trim()) || data.answer || data.summary || '';
+    slot.summaryWrap.textContent = summaryText;
+    slot.summaryWrap.classList.remove('d-none');
+
+    // If no thinking was captured, hide the panel
+    if (!slot.thinkBody.textContent.trim()) {
+        slot.thinkDetails.classList.add('d-none');
+    }
+
+    // Details: render structured table and reveal
+    slot.detailsBody.innerHTML = '';
+    slot.detailsBody.appendChild(renderStructuredCard(s));
+    const checks = data.checks || [];
+    if (checks.length) {
+        const trace = document.createElement('div');
+        trace.className = 'self-correction-trace mt-3';
+        const head = document.createElement('div');
+        head.className = 'tiny muted mb-1';
+        head.textContent = 'Pipeline trace (self-correcting RAG)';
+        trace.appendChild(head);
+        const ul = document.createElement('ul');
+        ul.className = 'tiny mb-0 ps-3';
+        for (const c of checks) {
+            const li = document.createElement('li');
+            li.textContent = c;
+            ul.appendChild(li);
+        }
+        trace.appendChild(ul);
+        slot.detailsBody.appendChild(trace);
+    }
+    slot.detailsBlock.classList.remove('d-none');
+    slot.detailsBlock.addEventListener('toggle', () => {
+        const c = slot.detailsBlock.querySelector('.cp-chev');
+        if (c) c.textContent = slot.detailsBlock.open ? '▾' : '▸';
+    });
+
+    scrollChatToEnd();
+}
+
+function failAssistantSlot(slot, message) {
+    slot.thinkCursor.remove();
+    slot.status.classList.add('status-error');
+    slot.status.querySelector('.status-text').textContent = message || 'Request failed';
+}
+
+function assistantTranscriptFromFinal(data) {
+    const s = data.structured || {};
+    const summary = (s.summary || data.summary || data.answer || '').trim();
+    let block = summary;
+    const md = (s.models && s.models.length) ? s.models.join(', ') : '';
+    if (md) block += '\nModels: ' + md;
+    const wd = (s.work_dates && s.work_dates.length) ? s.work_dates.join(', ') : '';
+    if (wd) block += '\nDates: ' + wd;
+    const rp = (s.repos && s.repos.length) ? s.repos.join(', ') : '';
+    if (rp) block += '\nRepos: ' + rp;
+    if (s.python_version) block += '\nPython: ' + s.python_version;
+    if (s.tensorflow_version) block += '\nTensorFlow: ' + s.tensorflow_version;
+    if (s.branch) block += '\nBranch: ' + s.branch;
+    block += '\nDeploy status: ' + deployLabel(s.deployed);
+    if (s.cluster) block += '\nCluster: ' + s.cluster;
+    if (s.namespace) block += '\nNamespace: ' + s.namespace;
+    const lk = (s.links && s.links.length) ? s.links.join(', ') : '';
+    if (lk) block += '\nLinks: ' + lk;
+    return block.trim();
+}
+
+async function sendChat() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    chatMessages.push({ role: 'user', content: text });
+    appendUserText(text);
+
+    const slot = createAssistantSlot();
+    appendChatBubble('assistant', slot.root, 'assistant-bubble');
+    setStatus(slot, 'Connecting…');
+
+    const btn = document.getElementById('btnSend');
+    btn.disabled = true;
+
+    try {
+        const res = await fetch('/api/chat/stream', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: chatMessages }),
+        });
+        if (!res.ok || !res.body) {
+            const err = await res.text().catch(() => '');
+            throw new Error(err || res.statusText);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = '';
+        let finalEvent = null;
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const events = buf.split('\n\n');
+            buf = events.pop();
+            for (const raw of events) {
+                if (!raw.startsWith('data:')) continue;
+                const payload = raw.slice(5).trim();
+                if (!payload) continue;
+                let ev;
+                try { ev = JSON.parse(payload); } catch (_) { continue; }
+                if (ev.type === 'status') {
+                    setStatus(slot, ev.text);
+                } else if (ev.type === 'thinking') {
+                    appendThinkingDelta(slot, ev.delta);
+                } else if (ev.type === 'thinking_reset') {
+                    resetThinkingPanel(slot);
+                } else if (ev.type === 'final') {
+                    finalEvent = ev;
+                } else if (ev.type === 'error') {
+                    throw new Error(ev.message || 'stream error');
+                }
+            }
+        }
+
+        if (!finalEvent) throw new Error('No final response received.');
+        finalizeAssistantSlot(slot, finalEvent);
+        chatMessages.push({
+            role: 'assistant',
+            content: assistantTranscriptFromFinal(finalEvent),
+        });
+    } catch (e) {
+        failAssistantSlot(slot, e.message || 'Request failed');
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+function clearChat() {
+    chatMessages.length = 0;
+    document.getElementById('chatScroll').innerHTML = '';
+}
+
+document.getElementById('chatInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendChat();
+    }
+});
+
+refreshEntryList();
+
+async function refreshMemStat() {
+    try {
+        const res = await fetch('/api/entries?limit=80');
+        const rows = await res.json();
+        document.getElementById('memCount').textContent = rows.length;
+        if (rows.length) {
+            const latest = rows[0];
+            document.getElementById('railLatestDate').textContent =
+                (latest.work_date || '—') +
+                (latest.python_version ? ' · py' + latest.python_version : '') +
+                (latest.tensorflow_version ? ' · tf' + latest.tensorflow_version : '');
+            const summary = (latest.summary || (latest.repos || []).join(', ') || latest.entry_id || '').slice(0, 110);
+            document.getElementById('railLatestSummary').textContent = summary || '—';
+        }
+    } catch (_) {
+        document.getElementById('memCount').textContent = '?';
+    }
+}
+refreshMemStat();
+
+document.querySelectorAll('.rail-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+        const t = chip.dataset.fill || '';
+        if (!t) return;
+        const pane = document.querySelector('button.side-nav-btn[data-bs-target="#pane-chat"]');
+        bootstrap.Tab.getOrCreateInstance(pane).show();
+        const input = document.getElementById('chatInput');
+        input.value = t;
+        input.focus();
+    });
+});
+</script>
+</body>
+</html>
