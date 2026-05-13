@@ -3,33 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EDITH</title>
+    <title>EDITH · Work Intelligence Hub</title>
+    <link rel="icon" type="image/svg+xml" href="/static/beacon-favicon.svg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="/static/style.css" rel="stylesheet">
 </head>
 <body class="app-shell">
 <div class="app-grid">
     <header class="masthead">
+        <button type="button" class="mast-toggle mast-toggle-nav" id="btnToggleNav"
+                aria-label="Toggle navigation" aria-controls="sideNav" aria-expanded="true">
+            <span class="mast-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
         <div class="brand-lockup">
-            <span class="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <span class="brand-mark beacon-mark" id="edithBeacon" aria-label="EDITH beacon">
+                <svg class="beacon-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
                     <defs>
-                        <linearGradient id="edithLogo" x1="0" y1="0" x2="1" y2="1">
+                        <radialGradient id="edithBgLens" cx="50%" cy="45%" r="55%">
                             <stop offset="0%" stop-color="#ffe066"/>
-                            <stop offset="45%" stop-color="#f5b417"/>
-                            <stop offset="100%" stop-color="#8f4f06"/>
-                        </linearGradient>
-                        <radialGradient id="edithHalo" cx="50%" cy="50%" r="55%">
-                            <stop offset="0%" stop-color="#ffe9a8" stop-opacity="0.6"/>
+                            <stop offset="50%" stop-color="#f5b417"/>
+                            <stop offset="100%" stop-color="#7a4a0c"/>
+                        </radialGradient>
+                        <radialGradient id="edithBgCore" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#fff8e1"/>
+                            <stop offset="45%" stop-color="#ffd24a"/>
                             <stop offset="100%" stop-color="#f5b417" stop-opacity="0"/>
                         </radialGradient>
+                        <linearGradient id="edithBgGlint" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+                            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                        </linearGradient>
                     </defs>
-                    <circle class="logo-halo" cx="32" cy="32" r="30" fill="url(#edithHalo)"/>
-                    <path class="logo-shield" d="M32 5 L59 32 L32 59 L5 32 Z" fill="url(#edithLogo)" stroke="#5a3a08" stroke-width="0.6"/>
-                    <path d="M13 32 L32 16 L51 32 L32 48 Z" fill="#0a0a0e" opacity="0.78"/>
-                    <rect class="logo-slit" x="18" y="30" width="28" height="4.2" rx="1.8" fill="#ffd76b"/>
-                    <circle class="logo-pupil" cx="32" cy="32.1" r="2.1" fill="#0a0a0e"/>
+                    <g class="beacon-ripples" transform="translate(60,60)">
+                        <circle class="beacon-ripple" cx="0" cy="0" r="28" fill="none" stroke="rgba(245,180,23,0.45)" stroke-width="1.2"/>
+                        <circle class="beacon-ripple" cx="0" cy="0" r="28" fill="none" stroke="rgba(255,210,74,0.35)" stroke-width="1"/>
+                        <circle class="beacon-ripple" cx="0" cy="0" r="28" fill="none" stroke="rgba(245,180,23,0.3)" stroke-width="0.9"/>
+                    </g>
+                    <g class="beacon-sweeper">
+                        <circle class="beacon-sweep-idle" cx="60" cy="60" r="52" fill="none" stroke="rgba(245,180,23,0.28)" stroke-width="1"
+                            stroke-dasharray="24 294" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+                    </g>
+                    <circle class="beacon-ring-outer" cx="60" cy="60" r="54" fill="none" stroke="rgba(245,180,23,0.32)" stroke-width="1.8"/>
+                    <circle class="beacon-ring-mid" cx="60" cy="60" r="44" fill="none" stroke="rgba(245,180,23,0.18)" stroke-width="1.3"/>
+                    <circle class="beacon-lens" cx="60" cy="60" r="36" fill="url(#edithBgLens)" stroke="#2a1f08" stroke-width="1" opacity="0.96"/>
+                    <ellipse class="beacon-glint" cx="46" cy="50" rx="9" ry="5.5" fill="url(#edithBgGlint)" transform="rotate(-25 46 50)" opacity="0.38"/>
+                    <circle class="beacon-core" cx="60" cy="60" r="14" fill="url(#edithBgCore)" opacity="0.88"/>
+                    <circle class="beacon-core" cx="60" cy="60" r="5" fill="#fffef5" opacity="0.52"/>
+                    <circle class="beacon-scan" cx="60" cy="60" r="48" fill="none" stroke="#ffd24a" stroke-width="1.8"
+                        stroke-dasharray="88 214" stroke-dashoffset="302" stroke-linecap="round" transform="rotate(-90 60 60)"/>
                 </svg>
+                <span class="beacon-shelf" aria-hidden="true"></span>
             </span>
             <div class="brand-text">
                 <h1 class="brand-title">EDITH<span class="brand-dot">.</span></h1>
@@ -40,9 +63,17 @@
             <span class="stat-chip"><span class="stat-dot"></span><span id="memCount">…</span> logs in memory</span>
             <span class="stat-chip stat-chip-soft">Gemma · Chroma · Ollama</span>
         </div>
+        <button type="button" class="mast-toggle mast-toggle-rail" id="btnToggleRail"
+                aria-label="Toggle context rail" aria-controls="metaRail" aria-expanded="true">
+            <span class="mast-toggle-rail-icon" aria-hidden="true">
+                <span class="rail-pip"></span>
+                <span class="rail-pip"></span>
+                <span class="rail-pip"></span>
+            </span>
+        </button>
     </header>
 
-    <nav class="side-nav" role="tablist" aria-label="Primary">
+    <nav class="side-nav" id="sideNav" role="tablist" aria-label="Primary">
         <button type="button" class="side-nav-btn active text-start w-100" role="tab" data-bs-toggle="tab" data-bs-target="#pane-workspace">
             <span class="lbl"><span class="nav-glyph">◧</span>Workspace</span>
             <span class="hint">Versions, models, repos, deploy</span>
@@ -227,9 +258,9 @@
                 <div id="chatScroll" class="chat-scroll flex-grow-1"></div>
                 <div class="panel-chat-compose">
                     <label class="form-label label-quiet mb-2">Your message</label>
-                    <div class="input-group gap-2 flex-nowrap align-items-start">
-                        <textarea id="chatInput" class="form-control form-control-dark flex-grow-1" rows="2" placeholder='Try: “did I upgrade fr-flask-pp-2.4 to TF 2.16?”'></textarea>
-                        <button type="button" id="btnSend" class="btn btn-gold align-self-stretch px-4">
+                    <div class="chat-compose-wrap">
+                        <textarea id="chatInput" class="form-control form-control-dark chat-input" rows="3" placeholder='Try: “did I upgrade fr-flask-pp-2.4 to TF 2.16?”'></textarea>
+                        <button type="button" id="btnSend" class="btn btn-gold chat-send-btn px-4">
                             <span class="btn-send-label">Send</span>
                             <span class="btn-send-glow"></span>
                         </button>
@@ -243,7 +274,7 @@
         </div>
     </main>
 
-    <aside class="meta-rail" aria-label="Context rail">
+    <aside class="meta-rail" id="metaRail" aria-label="Context rail">
         <section class="rail-card">
             <h3 class="rail-title">Pipeline</h3>
             <ul class="rail-flow">
@@ -270,19 +301,16 @@
 
     <footer class="app-footer">
         <span class="foot-left">
-            <svg class="reactor" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                <circle cx="8" cy="8" r="6" fill="#f5b417"/>
-                <circle cx="8" cy="8" r="3" fill="#0a0a0e"/>
-                <circle cx="8" cy="8" r="1.4" fill="#ffe066"/>
-            </svg>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#f5b417"/></svg>
             EDITH · local-first RAG · v0.2
         </span>
         <span class="foot-right">
-            <span class="foot-tag">Forged in a cave, from a Bunch of scraps —</span>
-            <strong class="foot-handle" data-glitch="@itsmeramc"><a href="https://bikkina.vercel.app" target="_blank" rel="noopener noreferrer">@itsmeramc ↗</a></strong>
+            Built by <strong>itsmeramc</strong>
+            · <a href="https://bikkinavercel.app" target="_blank" rel="noopener noreferrer">Portfolio ↗</a>
         </span>
     </footer>
 </div>
+<div class="ui-scrim" id="uiScrim" aria-hidden="true"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
@@ -770,6 +798,7 @@ async function sendChat() {
     const slot = createAssistantSlot();
     appendChatBubble('assistant', slot.root, 'assistant-bubble');
     setStatus(slot, 'Connecting…');
+    if (typeof pulseEdithBeacon === 'function') pulseEdithBeacon();
 
     const btn = document.getElementById('btnSend');
     btn.disabled = true;
@@ -874,6 +903,114 @@ document.querySelectorAll('.rail-chip').forEach(chip => {
         input.focus();
     });
 });
+
+// === Responsive layout: collapse/drawer toggles for nav + rail ===
+(function initLayoutToggles() {
+    const body = document.body;
+    const scrim = document.getElementById('uiScrim');
+    const btnNav = document.getElementById('btnToggleNav');
+    const btnRail = document.getElementById('btnToggleRail');
+    const nav = document.getElementById('sideNav');
+    const rail = document.getElementById('metaRail');
+
+    const STORAGE_NAV = 'edithNavCollapsed';
+    const STORAGE_RAIL = 'edithRailCollapsed';
+
+    const isDrawerMode = () => window.matchMedia('(max-width: 1080px)').matches;
+
+    function reflectAria() {
+        const navHidden = body.classList.contains('nav-collapsed') && !body.classList.contains('nav-open');
+        const railHidden = body.classList.contains('rail-collapsed') && !body.classList.contains('rail-open');
+        if (btnNav) btnNav.setAttribute('aria-expanded', String(!navHidden));
+        if (btnRail) btnRail.setAttribute('aria-expanded', String(!railHidden));
+    }
+
+    function closeDrawers() {
+        body.classList.remove('nav-open', 'rail-open');
+        reflectAria();
+    }
+
+    function toggleNav() {
+        if (isDrawerMode()) {
+            const opening = !body.classList.contains('nav-open');
+            body.classList.remove('rail-open');
+            body.classList.toggle('nav-open', opening);
+        } else {
+            const collapsed = body.classList.toggle('nav-collapsed');
+            try { localStorage.setItem(STORAGE_NAV, collapsed ? '1' : '0'); } catch (_) {}
+        }
+        reflectAria();
+    }
+
+    function toggleRail() {
+        if (isDrawerMode()) {
+            const opening = !body.classList.contains('rail-open');
+            body.classList.remove('nav-open');
+            body.classList.toggle('rail-open', opening);
+        } else {
+            const collapsed = body.classList.toggle('rail-collapsed');
+            try { localStorage.setItem(STORAGE_RAIL, collapsed ? '1' : '0'); } catch (_) {}
+        }
+        reflectAria();
+    }
+
+    if (btnNav) btnNav.addEventListener('click', toggleNav);
+    if (btnRail) btnRail.addEventListener('click', toggleRail);
+    if (scrim) scrim.addEventListener('click', closeDrawers);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDrawers();
+    });
+
+    if (nav) {
+        nav.addEventListener('click', (e) => {
+            const btn = e.target.closest('.side-nav-btn');
+            if (btn && isDrawerMode()) closeDrawers();
+        });
+    }
+    if (rail) {
+        rail.addEventListener('click', (e) => {
+            const chip = e.target.closest('.rail-chip');
+            if (chip && isDrawerMode()) closeDrawers();
+        });
+    }
+
+    let wasDrawerMode = isDrawerMode();
+    window.addEventListener('resize', () => {
+        const now = isDrawerMode();
+        if (now !== wasDrawerMode) {
+            closeDrawers();
+            wasDrawerMode = now;
+        }
+    });
+
+    try {
+        if (localStorage.getItem(STORAGE_NAV) === '1') body.classList.add('nav-collapsed');
+        if (localStorage.getItem(STORAGE_RAIL) === '1') body.classList.add('rail-collapsed');
+    } catch (_) {}
+    reflectAria();
+})();
+
+// === Beacon mascot: CSS idle motion + burst on chat / hover ===
+function pulseEdithBeacon() {
+    const mark = document.getElementById('edithBeacon');
+    if (!mark) return;
+    mark.classList.remove('beacon-active');
+    void mark.offsetWidth;
+    mark.classList.add('beacon-active');
+    window.setTimeout(() => mark.classList.remove('beacon-active'), 650);
+}
+(function initBeaconMark() {
+    const mark = document.getElementById('edithBeacon');
+    if (!mark) return;
+    let lastHover = 0;
+    mark.addEventListener('mouseenter', () => {
+        const t = Date.now();
+        if (t - lastHover < 1200) return;
+        lastHover = t;
+        pulseEdithBeacon();
+    });
+})();
 </script>
 </body>
 </html>

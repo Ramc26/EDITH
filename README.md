@@ -60,16 +60,19 @@ Edith/
 2. [Ollama](https://ollama.com/download) running locally.
 3. [uv](https://github.com/astral-sh/uv) for dependency management.
 
-### Pull the models
+### One-shot installer (recommended)
+
+```bash
+./install.sh
+```
+
+Bootstraps Homebrew (if needed) → installs Ollama → starts the daemon → **prompts** before pulling `gemma4:e4b` and `nomic-embed-text` (with short “why”) → offers `uv` install → **prompts** before `uv sync`. Set `EDITH_YES=1` to auto-accept all prompts (CI / unattended).
+
+### Or do it manually
 
 ```bash
 ollama pull gemma4:e4b
 ollama pull nomic-embed-text
-```
-
-### Install + run
-
-```bash
 uv sync
 uv run python app.py
 ```
