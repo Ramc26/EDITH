@@ -1,2 +1,12 @@
-__pycache__/*
+__pycache__/
 *.pyc
+*.pyo
+.env
+.venv/
+
+# Local vector store (created at runtime)
+chroma_db/
+
+# Dev / test artifacts
+*.pdf
+.DS_Store

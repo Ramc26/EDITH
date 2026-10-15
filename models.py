@@ -17,11 +17,11 @@ def _split_csv(value: Union[str, List[str], None]) -> List[str]:
 
 
 class WorkUpdate(BaseModel):
-    """One work log row. summary can be short if stack fields carry the facts."""
+    """One TF Serving / model-deploy log row. Notes can be short if namespace + models carry the facts."""
 
     summary: str = Field(
         default="",
-        description="Free-text notes; optional if stack fields describe the change",
+        description="Handoffs, NFS paths, image tag, commits; optional if namespace/models describe the deploy",
     )
     repos: List[str] = Field(default_factory=list)
     links: List[str] = Field(default_factory=list)
@@ -95,9 +95,12 @@ class WorkUpdate(BaseModel):
             and not self.ml_models
             and not self.python_version
             and not self.tensorflow_version
+            and not self.namespace
+            and not self.cluster
+            and not self.branch
         ):
             raise ValueError(
-                "Provide at least a note, repos, models/services, or Python/TensorFlow versions."
+                "Provide at least a note, models, namespace, repos, or Python/TensorFlow versions."
             )
         return self
 
@@ -106,6 +109,35 @@ class SaveLogResponse(BaseModel):
     status: str = "success"
     entry_id: str
     message: str = "Memory synchronized."
+
+
+class DeleteLogResponse(BaseModel):
+    status: str = "deleted"
+    entry_id: str
+    message: str = "Entry removed from memory."
+
+
+class ParseLogRequest(BaseModel):
+    text: str = Field(..., min_length=8, description="Natural-language deploy notes")
+
+
+class ParseLogResponse(BaseModel):
+    """Partial WorkUpdate extracted from notes. Empty fields stay blank for manual fill."""
+
+    cluster: Optional[str] = None
+    namespace: Optional[str] = None
+    deployed: Optional[str] = None
+    work_date: Optional[str] = None
+    ml_models: List[str] = Field(default_factory=list)
+    branch: Optional[str] = None
+    repos: List[str] = Field(default_factory=list)
+    links: List[str] = Field(default_factory=list)
+    tags: List[str] = Field(default_factory=list)
+    python_version: Optional[str] = None
+    tensorflow_version: Optional[str] = None
+    summary: str = ""
+    filled: List[str] = Field(default_factory=list)
+    unfilled: List[str] = Field(default_factory=list)
 
 
 class ChatMessage(BaseModel):
@@ -151,9 +183,13 @@ class MemoryEntrySummary(BaseModel):
     work_date: str
     summary: str
     repos: List[str] = Field(default_factory=list)
+    ml_models: List[str] = Field(default_factory=list)
     branch: str = ""
     python_version: str = ""
     tensorflow_version: str = ""
+    cluster: str = ""
+    namespace: str = ""
+    deployed: str = ""
     logged_at: str = ""
     updated_at: str = ""
 

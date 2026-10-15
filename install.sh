@@ -1,85 +1,116 @@
 #!/usr/bin/env bash
 # ============================================================
-#  EDITH installer · self-correcting RAG work-log assistant
-#  Bootstraps Ollama, pulls the chat + embedding models,
-#  installs uv, syncs deps, and prints how to run.
+#  EDITH installer · TF Serving deploy log
+#  Installs uv, syncs deps, and stores OPENAI_API_KEY in .env
 # ============================================================
 set -euo pipefail
 
 # ---- pretty terminal UI ------------------------------------------------------
+W=72
 if [[ -t 1 ]]; then
-    GOLD='\033[38;5;214m'
-    DIM_GOLD='\033[38;5;172m'
-    OK='\033[38;5;114m'
-    WARN='\033[38;5;208m'
-    ERR='\033[38;5;203m'
-    MUT='\033[38;5;245m'
-    BOLD='\033[1m'
-    RST='\033[0m'
+    TURMERIC=$'\033[38;5;220m'
+    TURMERIC_DIM=$'\033[38;5;178m'
+    GREEN=$'\033[38;5;77m'
+    RED=$'\033[38;5;203m'
+    GRAY=$'\033[38;5;245m'
+    BOLD=$'\033[1m'
+    DIM=$'\033[2m'
+    RESET=$'\033[0m'
 else
-    GOLD='' DIM_GOLD='' OK='' WARN='' ERR='' MUT='' BOLD='' RST=''
+    TURMERIC=""; TURMERIC_DIM=""; GREEN=""; RED=""; GRAY=""; BOLD=""; DIM=""; RESET=""
 fi
 
-TOTAL_STEPS=8
+TOTAL_STEPS=4
 STEP=0
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT"
+
+hr() {
+    local ch="${1:-─}"
+    printf "${TURMERIC_DIM}"
+    printf "%${W}s" "" | tr ' ' "$ch"
+    printf "${RESET}\n"
+}
 
 banner() {
-    printf "\n%s" "$GOLD"
-    cat <<'BOX'
-    +-------------------------------------------+
-    |                                           |
-    |     E D I T H                             |
-    |     Work Intelligence Hub                 |
-    |                                           |
-    +-------------------------------------------+
-BOX
-    printf "%s\n" "$RST"
+    local title="${1:-EDITH}"
+    local sub="${2:-}"
+    local inner=$((W - 2))
+    printf "\n${TURMERIC}╭"
+    printf '─%.0s' $(seq 1 "$inner")
+    printf "╮${RESET}\n"
+    local pad=$(( (inner - ${#title}) / 2 ))
+    local rest=$(( inner - pad - ${#title} ))
+    printf "${TURMERIC}│${RESET}"
+    printf "%${pad}s" ""
+    printf "${BOLD}${TURMERIC}%s${RESET}" "$title"
+    printf "%${rest}s" ""
+    printf "${TURMERIC}│${RESET}\n"
+    if [[ -n "$sub" ]]; then
+        local pad2=$(( (inner - ${#sub}) / 2 ))
+        local rest2=$(( inner - pad2 - ${#sub} ))
+        printf "${TURMERIC}│${RESET}"
+        printf "%${pad2}s" ""
+        printf "${GRAY}%s${RESET}" "$sub"
+        printf "%${rest2}s" ""
+        printf "${TURMERIC}│${RESET}\n"
+    fi
+    printf "${TURMERIC}╰"
+    printf '─%.0s' $(seq 1 "$inner")
+    printf "╯${RESET}\n"
 }
 
 step() {
     STEP=$((STEP + 1))
-    printf "\n${GOLD}▸ [%d/%d]${RST} ${BOLD}%s${RST}\n" "$STEP" "$TOTAL_STEPS" "$1"
+    printf "\n${TURMERIC}▸ [%d/%d]${RESET} ${BOLD}%s${RESET}\n" "$STEP" "$TOTAL_STEPS" "$1"
 }
 
-ok()   { printf "  ${OK}✓${RST} %s\n" "$1"; }
-info() { printf "  ${MUT}·${RST} %s\n" "$1"; }
-warn() { printf "  ${WARN}!${RST} %s\n" "$1"; }
-err()  { printf "  ${ERR}✗${RST} %s\n" "$1" >&2; }
+ok()   { printf "  ${GREEN}✓${RESET} %s\n" "$1"; }
+info() { printf "  ${GRAY}·${RESET} %s\n" "$1"; }
+warn() { printf "  ${RED}!${RESET} %s\n" "$1"; }
+err()  { printf "  ${RED}✗${RESET} %s\n" "$1" >&2; }
 
 need_cmd() { command -v "$1" >/dev/null 2>&1; }
 
 confirm() {
-    # confirm "prompt" → returns 0 if yes
     local prompt="${1:-Proceed?}"
     if [[ "${EDITH_YES:-}" == "1" ]]; then return 0; fi
-    printf "  ${DIM_GOLD}?${RST} %s ${MUT}[y/N]${RST} " "$prompt"
+    printf "  ${TURMERIC_DIM}?${RESET} %s ${GRAY}[y/N]${RESET} " "$prompt"
     read -r ans || ans="n"
     [[ "$ans" =~ ^[Yy]$ ]]
 }
 
-why_chat_model() {
-    printf "\n  ${DIM_GOLD}Why this step${RST}\n"
-    printf "  ${MUT}EDITH streams answers from a local LLM (Ollama). The chat model powers${RST}\n"
-    printf "  ${MUT}the Assistant tab, reasoning, and self-correction. Without it, chat is offline.${RST}\n"
-    printf "  ${MUT}First download is large (often many GB); later runs skip this if unchanged.${RST}\n\n"
+env_has_openai_key() {
+    [[ -f .env ]] && grep -qE '^OPENAI_API_KEY=.+' .env
 }
 
-why_embed_model() {
-    printf "\n  ${DIM_GOLD}Why this step${RST}\n"
-    printf "  ${MUT}RAG turns your work logs into vectors for similarity search. The embedding${RST}\n"
-    printf "  ${MUT}model converts text to those vectors in Ollama. Without it, retrieval /${RST}\n"
-    printf "  ${MUT}lookup against memory will not work correctly.${RST}\n\n"
+write_openai_key() {
+    local key="$1"
+    local tmp
+    tmp="$(mktemp)"
+    if [[ -f .env ]]; then
+        grep -v '^OPENAI_API_KEY=' .env >"$tmp" || true
+    fi
+    printf 'OPENAI_API_KEY=%s\n' "$key" >>"$tmp"
+    mv "$tmp" .env
+    chmod 600 .env
 }
 
 why_uv_sync() {
-    printf "\n  ${DIM_GOLD}Why this step${RST}\n"
-    printf "  ${MUT}uv sync installs pinned Python deps (FastAPI, Chroma client, HTTP stack, etc.)${RST}\n"
-    printf "  ${MUT}into a local .venv so the app and agent match the repo lockfile.${RST}\n"
-    printf "  ${MUT}You need this before ${BOLD}uv run python app.py${RST}${MUT}.${RST}\n\n"
+    printf "\n  ${TURMERIC_DIM}Why this step${RESET}\n"
+    printf "  ${GRAY}uv sync installs pinned Python deps (FastAPI, Chroma, langchain-openai)${RESET}\n"
+    printf "  ${GRAY}into a local .venv so the app and agent match the repo lockfile.${RESET}\n"
+    printf "  ${GRAY}You need this before ${BOLD}uv run python app.py${RESET}${GRAY}.${RESET}\n\n"
+}
+
+why_api_key() {
+    printf "\n  ${TURMERIC_DIM}Why this step${RESET}\n"
+    printf "  ${GRAY}Chat and embeddings go to OpenAI (gpt-4o-mini / text-embedding-3-small).${RESET}\n"
+    printf "  ${GRAY}The key is stored in ${BOLD}.env${RESET}${GRAY} (gitignored). Never put it in log notes.${RESET}\n\n"
 }
 
 # ---- run ---------------------------------------------------------------------
-banner
+banner "EDITH installer" "TF Serving deploy log · OpenAI gpt-4o-mini"
 
 # 1. OS detect
 step "Checking your machine"
@@ -91,92 +122,7 @@ case "$OS" in
 esac
 ok "OK"
 
-# 2. Homebrew (macOS only, for Ollama install convenience)
-step "Homebrew (used to install Ollama on macOS)"
-if [[ "$OS" == "Darwin" ]]; then
-    if need_cmd brew; then
-        ok "brew already installed ($(brew --version | head -n1))"
-    else
-        warn "brew is missing"
-        if confirm "Install Homebrew now?"; then
-            /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-            ok "Homebrew installed"
-        else
-            warn "Skipping brew; you'll need to install Ollama manually"
-        fi
-    fi
-else
-    info "Skipped (not macOS)"
-fi
-
-# 3. Ollama
-step "Ollama runtime"
-if need_cmd ollama; then
-    ok "ollama present ($(ollama --version 2>/dev/null | head -n1 || echo))"
-else
-    if [[ "$OS" == "Darwin" ]] && need_cmd brew; then
-        info "Installing via Homebrew…"
-        brew install ollama
-    elif [[ "$OS" == "Linux" ]]; then
-        info "Installing via official script…"
-        curl -fsSL https://ollama.com/install.sh | sh
-    else
-        err "Install Ollama manually from https://ollama.com/download and re-run."
-        exit 1
-    fi
-    ok "ollama installed"
-fi
-
-# 4. Start ollama daemon if not already listening
-step "Starting the Ollama daemon"
-if curl -sf http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
-    ok "Daemon already running on :11434"
-else
-    info "Launching 'ollama serve' in the background (logs → /tmp/ollama-edith.log)"
-    nohup ollama serve >/tmp/ollama-edith.log 2>&1 &
-    OLLAMA_PID=$!
-    info "PID $OLLAMA_PID — waiting for it to come up…"
-    for i in $(seq 1 30); do
-        if curl -sf http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
-            ok "Daemon is up"; break
-        fi
-        sleep 0.5
-        [[ $i -eq 30 ]] && { err "Ollama failed to start. Check /tmp/ollama-edith.log"; exit 1; }
-    done
-fi
-
-# 5. Chat model
-CHAT_MODEL="${EDITH_OLLAMA_CHAT_MODEL:-gemma4:e4b}"
-step "Chat model · ${CHAT_MODEL}"
-if ollama list 2>/dev/null | awk '{print $1}' | grep -qx "$CHAT_MODEL"; then
-    ok "${CHAT_MODEL} already present"
-else
-    why_chat_model
-    info "Typical first pull is large (~order of 10 GB depending on tag) — use Wi‑Fi if you can."
-    if confirm "Download ${CHAT_MODEL} now?"; then
-        ollama pull "$CHAT_MODEL"
-        ok "Pulled ${CHAT_MODEL}"
-    else
-        warn "Skipped. When ready: ${BOLD}ollama pull ${CHAT_MODEL}${RST}"
-    fi
-fi
-
-# 6. Embedding model
-EMBED_MODEL="${EDITH_OLLAMA_EMBED_MODEL:-nomic-embed-text}"
-step "Embedding model · ${EMBED_MODEL}"
-if ollama list 2>/dev/null | awk '{print $1}' | grep -qx "$EMBED_MODEL"; then
-    ok "${EMBED_MODEL} already present"
-else
-    why_embed_model
-    if confirm "Download ${EMBED_MODEL} now?"; then
-        ollama pull "$EMBED_MODEL"
-        ok "Pulled ${EMBED_MODEL}"
-    else
-        warn "Skipped. When ready: ${BOLD}ollama pull ${EMBED_MODEL}${RST}"
-    fi
-fi
-
-# 7. uv (Python package manager)
+# 2. uv (Python package manager)
 step "Python package manager · uv"
 if need_cmd uv; then
     ok "uv present ($(uv --version 2>/dev/null | head -n1))"
@@ -196,34 +142,59 @@ else
     fi
 fi
 
-# 8. Sync Python dependencies
+# 3. Sync Python dependencies
 step "Python dependencies (uv sync)"
 if ! need_cmd uv; then
-    warn "uv not available — cannot sync. Install uv, then run: ${BOLD}uv sync${RST}"
+    warn "uv not available — cannot sync. Install uv, then run: ${BOLD}uv sync${RESET}"
 else
     why_uv_sync
     if confirm "Run uv sync now (download & install Python packages)?"; then
         uv sync
         ok "Dependencies resolved · .venv ready"
     else
-        warn "Skipped. From the repo root run: ${BOLD}uv sync${RST}"
+        warn "Skipped. From the repo root run: ${BOLD}uv sync${RESET}"
+    fi
+fi
+
+# 4. OpenAI API key
+step "OpenAI API key"
+if env_has_openai_key; then
+    ok ".env already has OPENAI_API_KEY"
+elif [[ -n "${OPENAI_API_KEY:-}" ]]; then
+    write_openai_key "$OPENAI_API_KEY"
+    ok "Wrote OPENAI_API_KEY from the environment into .env"
+else
+    why_api_key
+    if confirm "Store an OpenAI API key in .env now?"; then
+        printf "  ${GRAY}Paste key (hidden, not echoed):${RESET} "
+        read -rs KEY || KEY=""
+        printf "\n"
+        if [[ -z "$KEY" ]]; then
+            warn "Empty key — skipped. Copy .env.example to .env and set OPENAI_API_KEY."
+        else
+            write_openai_key "$KEY"
+            ok "Saved to .env (mode 600)"
+        fi
+        unset KEY
+    else
+        warn "Skipped. Copy .env.example to .env and set OPENAI_API_KEY."
     fi
 fi
 
 # ---- summary -----------------------------------------------------------------
-printf "\n${MUT}─────────────────────────────────────────────────────${RST}\n"
-printf "${OK}✓ Installer finished.${RST}\n\n"
-printf "  ${BOLD}Run EDITH:${RST}\n"
-printf "    ${GOLD}uv run python app.py${RST}\n"
-printf "    then open ${GOLD}http://localhost:8000${RST}\n\n"
-printf "  ${BOLD}Quick checks:${RST}\n"
-printf "    ${MUT}ollama list${RST}        # confirm models\n"
-printf "    ${MUT}curl http://127.0.0.1:11434/api/tags${RST}\n\n"
-printf "  ${BOLD}Environment knobs (optional):${RST}\n"
-printf "    EDITH_OLLAMA_CHAT_MODEL   default: gemma4:e4b\n"
-printf "    EDITH_OLLAMA_EMBED_MODEL  default: nomic-embed-text\n"
-printf "    EDITH_OLLAMA_NUM_PREDICT  default: 700\n"
-printf "    EDITH_OLLAMA_NUM_CTX      default: 4096\n"
-printf "    EDITH_SEARCH_TOP_K        default: 6\n"
-printf "    EDITH_YES=1               non-interactive (auto-yes to prompts)\n\n"
-printf "${DIM_GOLD}Built with care by Ramarao Bikkina · https://bikkinavercel.app${RST}\n\n"
+echo
+hr
+ok "Installer finished."
+banner "EDITH is ready" "open http://localhost:8000 once the app is running"
+echo
+printf "  ${BOLD}Run EDITH:${RESET}\n"
+printf "    ${TURMERIC}uv run python app.py${RESET}\n"
+printf "    then open ${TURMERIC}http://localhost:8000${RESET}\n\n"
+printf "  ${BOLD}Environment knobs (optional):${RESET}\n"
+printf "    OPENAI_API_KEY              required (in .env)\n"
+printf "    EDITH_OPENAI_CHAT_MODEL     default: gpt-4o-mini\n"
+printf "    EDITH_OPENAI_EMBED_MODEL    default: text-embedding-3-small\n"
+printf "    EDITH_OPENAI_MAX_TOKENS     default: 700\n"
+printf "    EDITH_SEARCH_TOP_K          default: 6\n"
+printf "    EDITH_YES=1                 non-interactive (auto-yes to prompts)\n\n"
+printf "${TURMERIC_DIM}Built with care by Ramarao Bikkina · https://bikkinavercel.app${RESET}\n\n"

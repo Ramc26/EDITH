@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EDITH · Work Intelligence Hub</title>
+    <title>EDITH · TF Serving deployment log</title>
     <link rel="icon" type="image/svg+xml" href="/static/beacon-favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="/static/style.css" rel="stylesheet">
 </head>
@@ -20,14 +23,14 @@
                 <svg class="beacon-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <radialGradient id="edithBgLens" cx="50%" cy="45%" r="55%">
-                            <stop offset="0%" stop-color="#ffe066"/>
-                            <stop offset="50%" stop-color="#f5b417"/>
-                            <stop offset="100%" stop-color="#7a4a0c"/>
+                            <stop offset="0%" stop-color="#f5efe1"/>
+                            <stop offset="45%" stop-color="#aec4d4"/>
+                            <stop offset="100%" stop-color="#8eb0c4"/>
                         </radialGradient>
                         <radialGradient id="edithBgCore" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" stop-color="#fff8e1"/>
-                            <stop offset="45%" stop-color="#ffd24a"/>
-                            <stop offset="100%" stop-color="#f5b417" stop-opacity="0"/>
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="50%" stop-color="#e5d3af"/>
+                            <stop offset="100%" stop-color="#aec4d4" stop-opacity="0"/>
                         </radialGradient>
                         <linearGradient id="edithBgGlint" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
@@ -35,33 +38,32 @@
                         </linearGradient>
                     </defs>
                     <g class="beacon-ripples" transform="translate(60,60)">
-                        <circle class="beacon-ripple" cx="0" cy="0" r="28" fill="none" stroke="rgba(245,180,23,0.45)" stroke-width="1.2"/>
-                        <circle class="beacon-ripple" cx="0" cy="0" r="28" fill="none" stroke="rgba(255,210,74,0.35)" stroke-width="1"/>
-                        <circle class="beacon-ripple" cx="0" cy="0" r="28" fill="none" stroke="rgba(245,180,23,0.3)" stroke-width="0.9"/>
+                        <circle class="beacon-ripple" cx="0" cy="0" r="28" fill="none" stroke="rgba(174,196,212,0.45)" stroke-width="1.2"/>
+                        <circle class="beacon-ripple" cx="0" cy="0" r="28" fill="none" stroke="rgba(229,211,175,0.35)" stroke-width="1"/>
+                        <circle class="beacon-ripple" cx="0" cy="0" r="28" fill="none" stroke="rgba(142,176,196,0.4)" stroke-width="0.9"/>
                     </g>
                     <g class="beacon-sweeper">
-                        <circle class="beacon-sweep-idle" cx="60" cy="60" r="52" fill="none" stroke="rgba(245,180,23,0.28)" stroke-width="1"
+                        <circle class="beacon-sweep-idle" cx="60" cy="60" r="52" fill="none" stroke="rgba(174,196,212,0.28)" stroke-width="1"
                             stroke-dasharray="24 294" stroke-linecap="round" transform="rotate(-90 60 60)"/>
                     </g>
-                    <circle class="beacon-ring-outer" cx="60" cy="60" r="54" fill="none" stroke="rgba(245,180,23,0.32)" stroke-width="1.8"/>
-                    <circle class="beacon-ring-mid" cx="60" cy="60" r="44" fill="none" stroke="rgba(245,180,23,0.18)" stroke-width="1.3"/>
-                    <circle class="beacon-lens" cx="60" cy="60" r="36" fill="url(#edithBgLens)" stroke="#2a1f08" stroke-width="1" opacity="0.96"/>
+                    <circle class="beacon-ring-outer" cx="60" cy="60" r="54" fill="none" stroke="rgba(174,196,212,0.32)" stroke-width="1.8"/>
+                    <circle class="beacon-ring-mid" cx="60" cy="60" r="44" fill="none" stroke="rgba(174,196,212,0.45)" stroke-width="1.3"/>
+                    <circle class="beacon-lens" cx="60" cy="60" r="36" fill="url(#edithBgLens)" stroke="#8eb0c4" stroke-width="1" opacity="0.96"/>
                     <ellipse class="beacon-glint" cx="46" cy="50" rx="9" ry="5.5" fill="url(#edithBgGlint)" transform="rotate(-25 46 50)" opacity="0.38"/>
                     <circle class="beacon-core" cx="60" cy="60" r="14" fill="url(#edithBgCore)" opacity="0.88"/>
                     <circle class="beacon-core" cx="60" cy="60" r="5" fill="#fffef5" opacity="0.52"/>
-                    <circle class="beacon-scan" cx="60" cy="60" r="48" fill="none" stroke="#ffd24a" stroke-width="1.8"
+                    <circle class="beacon-scan" cx="60" cy="60" r="48" fill="none" stroke="#aec4d4" stroke-width="1.8"
                         stroke-dasharray="88 214" stroke-dashoffset="302" stroke-linecap="round" transform="rotate(-90 60 60)"/>
                 </svg>
                 <span class="beacon-shelf" aria-hidden="true"></span>
             </span>
             <div class="brand-text">
                 <h1 class="brand-title">EDITH<span class="brand-dot">.</span></h1>
-                <p class="brand-subtle">Even Dead, I'm The Hero · self-correcting RAG · offline-first</p>
+                <p class="brand-subtle">Deploy log</p>
             </div>
         </div>
         <div class="masthead-stats" id="masteadStats">
-            <span class="stat-chip"><span class="stat-dot"></span><span id="memCount">…</span> logs in memory</span>
-            <span class="stat-chip stat-chip-soft">Gemma · Chroma · Ollama</span>
+            <span class="stat-chip"><span class="stat-dot"></span><span id="memCount">…</span> in memory</span>
         </div>
         <button type="button" class="mast-toggle mast-toggle-rail" id="btnToggleRail"
                 aria-label="Toggle context rail" aria-controls="metaRail" aria-expanded="true">
@@ -76,19 +78,21 @@
     <nav class="side-nav" id="sideNav" role="tablist" aria-label="Primary">
         <button type="button" class="side-nav-btn active text-start w-100" role="tab" data-bs-toggle="tab" data-bs-target="#pane-workspace">
             <span class="lbl"><span class="nav-glyph">◧</span>Workspace</span>
-            <span class="hint">Versions, models, repos, deploy</span>
+            <span class="hint">Namespace, models, deploy status</span>
         </button>
-        <button type="button" class="side-nav-btn text-start w-100" role="tab" data-bs-toggle="tab" data-bs-target="#pane-lookup">
-            <span class="lbl"><span class="nav-glyph">⌗</span>Stack lookup</span>
-            <span class="hint">Filter by Python + TensorFlow</span>
+        <button type="button" class="side-nav-btn text-start w-100" id="navLookup" role="tab" data-bs-toggle="tab" data-bs-target="#pane-lookup">
+            <span class="lbl"><span class="nav-glyph">⌗</span>Lookup</span>
+            <span class="hint">Filter by namespace or model</span>
         </button>
         <button type="button" class="side-nav-btn text-start w-100" role="tab" data-bs-toggle="tab" data-bs-target="#pane-chat">
-            <span class="lbl"><span class="nav-glyph">◉</span>Assistant</span>
-            <span class="hint">Questions & follow-ups</span>
+            <span class="lbl"><span class="nav-glyph">◉</span>Edith</span>
+            <span class="hint">Ask about deploys &amp; models</span>
         </button>
         <div class="side-nav-foot">
-            <span class="tiny muted">Shortcuts</span>
-            <kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> newline
+            <kbd>Enter</kbd> send
+            <label class="lookup-toggle tiny muted" for="toggleLookup">
+                <input type="checkbox" id="toggleLookup"> Lookup
+            </label>
         </div>
     </nav>
 
@@ -98,8 +102,18 @@
         <div class="tab-pane fade show active" id="pane-workspace">
             <article class="panel panel-scroll">
                 <div class="panel-body">
-                    <h2 class="panel-title">Save a work entry</h2>
-                    <p class="panel-lead small text-secondary mb-4">Separate <strong>stack facts</strong> (Python / TF / models you upgraded) from free-form notes. That powers exact “list everything on TF 2.16 + Python 3.11” queries without relying on the LLM.</p>
+                    <div class="panel-title-row">
+                        <h2 class="panel-title">Log deploy</h2>
+                        <button type="button" class="hint-q" aria-label="Help"><span class="hint-q-mark">?</span><span class="hint-q-tip">Where models went (namespace, cluster, branch), model names, handoffs, image tags, and commits in notes. No secrets.</span></button>
+                    </div>
+
+                    <section class="field-section mb-4">
+                        <h3 class="section-label label-with-hint">From notes<button type="button" class="hint-q" aria-label="Help"><span class="hint-q-mark">?</span><span class="hint-q-tip">Paste plain English; fills the form below. Does not save until you confirm.</span></button></h3>
+                        <textarea id="nlSource" class="form-control form-control-dark" rows="3" placeholder="Paste deploy notes…"></textarea>
+                        <div class="d-flex gap-2 mt-2">
+                            <button type="button" id="btnParseNl" class="btn btn-gold-outline flex-grow-1">Fill form</button>
+                        </div>
+                    </section>
 
                     <div class="segmented mb-4">
                         <input type="radio" class="btn-check" name="logMode" id="modeNew" autocomplete="off" checked>
@@ -110,12 +124,13 @@
 
                     <div id="editRow" class="d-none mb-4">
                         <div class="row g-2 mb-2">
-                            <div class="col-lg-9">
+                            <div class="col-lg-7">
                                 <label class="form-label label-quiet">Existing entry</label>
                                 <select id="entryPick" class="form-select form-control-dark"></select>
                             </div>
-                            <div class="col-lg-3 d-flex align-items-end gap-2">
+                            <div class="col-lg-5 d-flex align-items-end gap-2">
                                 <button type="button" id="btnLoadEntry" class="btn btn-gold-outline flex-grow-1">Load</button>
+                                <button type="button" id="btnDeleteEntry" class="btn btn-danger-outline flex-grow-1">Delete</button>
                             </div>
                         </div>
                         <div id="editBanner" class="edit-banner d-none">
@@ -127,51 +142,7 @@
                     <input type="hidden" id="entryId" value="">
 
                     <section class="field-section mb-4">
-                        <h3 class="section-label">① Stack / upgrade</h3>
-                        <div class="row g-3">
-                            <div class="col-md-6 col-lg-4">
-                                <label class="form-label label-quiet">Python version</label>
-                                <input type="text" id="pythonVersion" class="form-control form-control-dark" placeholder="e.g. 3.11" autocomplete="off">
-                            </div>
-                            <div class="col-md-6 col-lg-4">
-                                <label class="form-label label-quiet">TensorFlow version</label>
-                                <input type="text" id="tensorflowVersion" class="form-control form-control-dark" placeholder="2.16, tf216, tf_216 …" autocomplete="off">
-                            </div>
-                            <div class="col-lg-4">
-                                <label class="form-label label-quiet">Work date</label>
-                                <input type="date" id="workDate" class="form-control form-control-dark">
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label label-quiet">Models / services touched <span class="text-muted fw-normal">(comma or newline)</span></label>
-                                <textarea id="mlModels" class="form-control form-control-dark" rows="3" placeholder="skyc, dkyc, fr-flask-pp-2.4 inference, …"></textarea>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section class="field-section mb-4">
-                        <h3 class="section-label">② Repos & URLs</h3>
-                        <div class="row g-3">
-                            <div class="col-lg-6">
-                                <label class="form-label label-quiet">Repo names</label>
-                                <input type="text" id="repos" class="form-control form-control-dark" placeholder="comma-separated Git repo or service ids">
-                            </div>
-                            <div class="col-lg-6">
-                                <label class="form-label label-quiet">URLs</label>
-                                <input type="text" id="links" class="form-control form-control-dark" placeholder="GitLab tree, MR, ticket links …">
-                            </div>
-                            <div class="col-lg-6">
-                                <label class="form-label label-quiet">Branch <span class="tiny muted">(optional)</span></label>
-                                <input type="text" id="branch" class="form-control form-control-dark" placeholder="e.g. master_tf216_py310">
-                            </div>
-                            <div class="col-lg-6">
-                                <label class="form-label label-quiet">Tags</label>
-                                <input type="text" id="tags" class="form-control form-control-dark" placeholder="dkyc, upgrade, inference …">
-                            </div>
-                        </div>
-                    </section>
-
-                    <section class="field-section mb-4">
-                        <h3 class="section-label">③ Deployment status</h3>
+                        <h3 class="section-label label-with-hint">Deploy<button type="button" class="hint-q" aria-label="Help"><span class="hint-q-mark">?</span><span class="hint-q-tip">Cluster, K8s namespace, deploy status, and work date.</span></button></h3>
                         <div class="row g-3">
                             <div class="col-md-4">
                                 <label class="form-label label-quiet">Status</label>
@@ -184,22 +155,66 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label label-quiet">Cluster</label>
-                                <input type="text" id="cluster" class="form-control form-control-dark" placeholder="cluster name">
+                                <input type="text" id="cluster" class="form-control form-control-dark" placeholder="Environment" autocomplete="off">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label label-quiet">Kubernetes namespace</label>
-                                <input type="text" id="namespace" class="form-control form-control-dark" placeholder="namespace">
+                                <label class="form-label label-quiet">Namespace</label>
+                                <input type="text" id="namespace" class="form-control form-control-dark" placeholder="K8s ns" autocomplete="off">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label label-quiet">Date</label>
+                                <input type="date" id="workDate" class="form-control form-control-dark">
                             </div>
                         </div>
                     </section>
 
                     <section class="field-section mb-4">
-                        <h3 class="section-label">④ Notes</h3>
-                        <label class="form-label label-quiet">Context, risks, rollout plan…</label>
-                        <textarea id="summary" class="form-control form-control-dark" rows="4" placeholder="Optional if stack fields above are enough."></textarea>
+                        <h3 class="section-label label-with-hint">Models<button type="button" class="hint-q" aria-label="Help"><span class="hint-q-mark">?</span><span class="hint-q-tip">TF Serving model names, one per line or comma-separated. NFS paths and handoffs go in Notes.</span></button></h3>
+                        <textarea id="mlModels" class="form-control form-control-dark" rows="2" placeholder="model_name…"></textarea>
                     </section>
 
-                    <button type="button" id="btnSync" class="btn btn-gold btn-lg w-100">Save entry</button>
+                    <section class="field-section mb-4">
+                        <h3 class="section-label">Git &amp; links</h3>
+                        <div class="row g-3">
+                            <div class="col-lg-6">
+                                <label class="form-label label-quiet">Branch</label>
+                                <input type="text" id="branch" class="form-control form-control-dark" placeholder="branch">
+                            </div>
+                            <div class="col-lg-6">
+                                <label class="form-label label-quiet">Repos</label>
+                                <input type="text" id="repos" class="form-control form-control-dark" placeholder="fr-flask-pp">
+                            </div>
+                            <div class="col-lg-6">
+                                <label class="form-label label-quiet">URLs</label>
+                                <input type="text" id="links" class="form-control form-control-dark" placeholder="GitLab, MR…">
+                            </div>
+                            <div class="col-lg-6">
+                                <label class="form-label label-quiet">Tags</label>
+                                <input type="text" id="tags" class="form-control form-control-dark" placeholder="tags">
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="field-section mb-4">
+                        <h3 class="section-label label-with-hint">Notes<button type="button" class="hint-q" aria-label="Help"><span class="hint-q-mark">?</span><span class="hint-q-tip">Handoffs, NFS paths, Docker image tag, commit SHA. No credentials or secrets.</span></button></h3>
+                        <textarea id="summary" class="form-control form-control-dark" rows="3" placeholder="Handoffs, paths, tags…"></textarea>
+                    </section>
+
+                    <details class="field-section stack-optional mb-4" id="stackOptional">
+                        <summary class="section-label mb-0 label-with-hint">Stack<button type="button" class="hint-q" aria-label="Help" onclick="event.preventDefault(); event.stopPropagation();"><span class="hint-q-mark">?</span><span class="hint-q-tip">Optional Python / TensorFlow versions for lookup filters.</span></button></summary>
+                        <div class="row g-3 mt-1">
+                            <div class="col-md-6">
+                                <label class="form-label label-quiet">Python</label>
+                                <input type="text" id="pythonVersion" class="form-control form-control-dark" placeholder="3.11" autocomplete="off">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label label-quiet">TensorFlow</label>
+                                <input type="text" id="tensorflowVersion" class="form-control form-control-dark" placeholder="2.16" autocomplete="off">
+                            </div>
+                        </div>
+                    </details>
+
+                    <button type="button" id="btnSync" class="btn btn-gold btn-lg w-100">Review &amp; save</button>
                     <div id="logStatus" class="feedback-msg mt-3 d-none"></div>
                 </div>
             </article>
@@ -209,30 +224,44 @@
         <div class="tab-pane fade" id="pane-lookup">
             <article class="panel panel-scroll">
                 <div class="panel-body">
-                    <h2 class="panel-title">Stack lookup</h2>
-                    <p class="panel-lead small text-secondary mb-4">Reads stored <code class="quiet-code">python_norm</code> + <code class="quiet-code">tensorflow_norm</code>. Re-save older rows once (Workspace → Edit) so versions are populated.</p>
-                    <div class="row g-3 align-items-end mb-4">
+                    <div class="panel-title-row">
+                        <h2 class="panel-title">Lookup</h2>
+                        <button type="button" class="hint-q" aria-label="Help"><span class="hint-q-mark">?</span><span class="hint-q-tip">Exact match on namespace and model names in memory — no LLM.</span></button>
+                    </div>
+                    <div class="row g-3 align-items-end mb-3">
                         <div class="col-md-4">
-                            <label class="form-label label-quiet">Python equals</label>
-                            <input type="text" id="lookupPy" class="form-control form-control-dark" placeholder="3.11">
+                            <label class="form-label label-quiet">Namespace contains</label>
+                            <input type="text" id="lookupNs" class="form-control form-control-dark" placeholder="namespace">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label label-quiet">TensorFlow equals</label>
-                            <input type="text" id="lookupTf" class="form-control form-control-dark" placeholder="2.16 / tf216">
+                            <label class="form-label label-quiet">Model name contains</label>
+                            <input type="text" id="lookupModel" class="form-control form-control-dark" placeholder="model">
                         </div>
                         <div class="col-md-4">
                             <button type="button" id="btnLookup" class="btn btn-gold w-100">Run lookup</button>
                         </div>
                     </div>
+                    <details class="stack-optional mb-4">
+                        <summary class="tiny muted">Python / TensorFlow filters</summary>
+                        <div class="row g-3 align-items-end mt-1">
+                            <div class="col-md-6">
+                                <label class="form-label label-quiet">Python equals</label>
+                                <input type="text" id="lookupPy" class="form-control form-control-dark" placeholder="3.11">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label label-quiet">TensorFlow equals</label>
+                                <input type="text" id="lookupTf" class="form-control form-control-dark" placeholder="2.16 / tf216">
+                            </div>
+                        </div>
+                    </details>
                     <div class="table-wrap">
-                        <table class="table table-dark table-hover table-sm mb-0" id="lookupTable">
+                        <table class="table table-hover table-sm mb-0" id="lookupTable">
                             <thead>
                                 <tr>
                                     <th>Date</th>
-                                    <th>Repos</th>
-                                    <th>Models/services</th>
-                                    <th>Py</th>
-                                    <th>TF</th>
+                                    <th>Namespace</th>
+                                    <th>Models</th>
+                                    <th>Branch</th>
                                     <th>Deploy</th>
                                     <th></th>
                                 </tr>
@@ -249,24 +278,23 @@
         <div class="tab-pane fade" id="pane-chat">
             <article class="panel panel-chat p-0 d-flex flex-column">
                 <div class="panel-chat-head">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h2 class="panel-title mb-0">Assistant</h2>
-                        <span class="scanline" aria-hidden="true"></span>
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <div>
+                            <h2 class="panel-title mb-0">Edith</h2>
+                            <p class="small text-secondary mb-0 chat-head-lead">Direct answers from your deploy log — expand Details for sources.</p>
+                        </div>
                     </div>
-                    <p class="small text-secondary mb-0">Self-correcting RAG · streaming reasoning · collapsible details</p>
                 </div>
                 <div id="chatScroll" class="chat-scroll flex-grow-1"></div>
                 <div class="panel-chat-compose">
-                    <label class="form-label label-quiet mb-2">Your message</label>
                     <div class="chat-compose-wrap">
-                        <textarea id="chatInput" class="form-control form-control-dark chat-input" rows="3" placeholder='Try: “did I upgrade fr-flask-pp-2.4 to TF 2.16?”'></textarea>
+                        <textarea id="chatInput" class="form-control form-control-dark chat-input" rows="1" placeholder="Ask Edith…" aria-label="Message"></textarea>
                         <button type="button" id="btnSend" class="btn btn-gold chat-send-btn px-4">
                             <span class="btn-send-label">Send</span>
                             <span class="btn-send-glow"></span>
                         </button>
                     </div>
-                    <div class="d-flex justify-content-between mt-2">
-                        <span class="tiny muted">Follow-ups reuse this thread.</span>
+                    <div class="d-flex justify-content-end mt-2">
                         <button type="button" id="btnClearChat" class="btn btn-link btn-sm text-secondary p-0 tiny">Clear</button>
                     </div>
                 </div>
@@ -284,32 +312,45 @@
                 <li><span class="dot"></span><span>Generate</span></li>
                 <li><span class="dot"></span><span>Grade answer</span></li>
             </ul>
-            <p class="tiny muted mb-0">If grading fails, EDITH rewrites the query or regenerates — once each.</p>
         </section>
         <section class="rail-card">
             <h3 class="rail-title">Try asking</h3>
-            <button type="button" class="rail-chip" data-fill="did we upgrade skyc to TF 2.16?">did we upgrade skyc to TF 2.16?</button>
-            <button type="button" class="rail-chip" data-fill="list every repo on python 3.11 and tf 2.16">list every repo on python 3.11 and tf 2.16</button>
-            <button type="button" class="rail-chip" data-fill="how are we loading dkyc models?">how are we loading dkyc models?</button>
+            <button type="button" class="rail-chip" data-fill="what's on ns manappuram-dkyc-stag?">what's on ns manappuram-dkyc-stag?</button>
+            <button type="button" class="rail-chip" data-fill="who handed off watermark_classifier?">who handed off watermark_classifier?</button>
+            <button type="button" class="rail-chip" data-fill="tilt_classifier deploy status and NFS path">tilt_classifier deploy status and NFS path</button>
         </section>
         <section class="rail-card rail-card-soft">
             <h3 class="rail-title">Latest log</h3>
             <p class="tiny muted mb-1" id="railLatestDate">—</p>
-            <p class="small mb-0" id="railLatestSummary">Save your first entry on Workspace to see it here.</p>
+            <p class="small mb-0" id="railLatestSummary">—</p>
         </section>
     </aside>
 
     <footer class="app-footer">
         <span class="foot-left">
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#f5b417"/></svg>
-            EDITH · local-first RAG · v0.2
+            EDITH · v0.2
         </span>
         <span class="foot-right">
-            Built by <strong>itsmeramc</strong>
-            · <a href="https://bikkinavercel.app" target="_blank" rel="noopener noreferrer">Portfolio ↗</a>
+            <strong>itsmeramc</strong>
+            · <a href="https://rambuilds.in" target="_blank" rel="noopener noreferrer">rambuilds.in ↗</a>
         </span>
     </footer>
 </div>
+
+<div id="saveConfirmModal" class="save-modal" aria-hidden="true" role="dialog" aria-labelledby="saveModalTitle">
+    <div class="save-modal-backdrop" id="saveConfirmBackdrop"></div>
+    <div class="save-modal-card">
+        <h3 class="save-modal-title" id="saveModalTitle">Confirm log entry</h3>
+        <p class="save-modal-sub" id="saveModalSub">Timeline of what will be stored in memory.</p>
+        <ol class="save-timeline" id="saveTimeline"></ol>
+        <div class="save-modal-actions">
+            <button type="button" id="saveConfirmCancel" class="btn btn-gold-outline">Back</button>
+            <button type="button" id="saveConfirmOk" class="btn btn-gold">Confirm save</button>
+        </div>
+    </div>
+</div>
+
 <div class="ui-scrim" id="uiScrim" aria-hidden="true"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -330,6 +371,10 @@ function deployLabel(v) {
     return String(v);
 }
 
+function escapeHtml(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+}
+
 function deployedValue() {
     const v = document.getElementById('deployed').value;
     if (!v) return null;
@@ -341,6 +386,111 @@ function splitLinesOrComma(raw) {
     const parts = [];
     raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean).forEach(p => parts.push(p));
     return parts.join(', ');
+}
+
+function payloadHasMinimum(payload) {
+    return !!(
+        (payload.summary || '').trim()
+        || (payload.repos || '').trim()
+        || (payload.ml_models || '').trim()
+        || payload.python_version
+        || payload.tensorflow_version
+        || (payload.namespace || '').trim()
+        || (payload.cluster || '').trim()
+        || (payload.branch || '').trim()
+    );
+}
+
+function splitPayloadList(raw) {
+    if (!raw || !String(raw).trim()) return [];
+    return String(raw).split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+}
+
+function renderSaveTimeline(payload) {
+    const list = document.getElementById('saveTimeline');
+    const sub = document.getElementById('saveModalSub');
+    list.innerHTML = '';
+    const isUpdate = !!(payload.entry_id || '').trim();
+    sub.textContent = isUpdate
+        ? `Updating entry ${payload.entry_id} — review the timeline, then confirm.`
+        : 'New entry — review the timeline, then confirm.';
+
+    function addStep(kind, label, valueHtml) {
+        const li = document.createElement('li');
+        li.className = 'save-tl-step';
+        li.dataset.kind = kind;
+        li.innerHTML = `<span class="save-tl-node" aria-hidden="true"></span><div class="save-tl-card"><span class="save-tl-k">${escapeHtml(label)}</span><div class="save-tl-v">${valueHtml}</div></div>`;
+        list.appendChild(li);
+    }
+
+    if (isUpdate) {
+        addStep('meta', 'Entry', `<code>${escapeHtml(payload.entry_id)}</code>`);
+    }
+    if (payload.work_date) {
+        addStep('when', 'When', escapeHtml(payload.work_date));
+    }
+    const where = [payload.cluster, payload.namespace].filter(Boolean).join(' · ');
+    if (where) {
+        addStep('where', 'Where', escapeHtml(where));
+    }
+    const dep = payload.deployed != null ? deployLabel(payload.deployed) : '';
+    if (dep && dep !== 'Unknown') {
+        addStep('status', 'Status', escapeHtml(dep));
+    }
+    const models = splitPayloadList(payload.ml_models);
+    if (models.length) {
+        const chips = models.map((m) => `<span class="save-tl-chip">${escapeHtml(m)}</span>`).join('');
+        addStep('models', 'Models', `<div class="save-tl-chips">${chips}</div>`);
+    }
+    const gitBits = [];
+    if (payload.branch) gitBits.push(`branch: ${payload.branch}`);
+    const repos = splitPayloadList(payload.repos);
+    if (repos.length) gitBits.push(`repos: ${repos.join(', ')}`);
+    if (gitBits.length) {
+        addStep('git', 'Git', escapeHtml(gitBits.join('\n')));
+    }
+    const links = splitPayloadList(payload.links);
+    const tags = splitPayloadList(payload.tags);
+    if (links.length || tags.length) {
+        const parts = [];
+        if (links.length) parts.push(links.join('\n'));
+        if (tags.length) parts.push('tags: ' + tags.join(', '));
+        addStep('links', 'Links', escapeHtml(parts.join('\n')));
+    }
+    const stack = [payload.python_version && `Python ${payload.python_version}`, payload.tensorflow_version && `TF ${payload.tensorflow_version}`].filter(Boolean);
+    if (stack.length) {
+        addStep('stack', 'Stack', escapeHtml(stack.join(' · ')));
+    }
+    const notes = (payload.summary || '').trim();
+    if (notes) {
+        const short = notes.length > 320 ? notes.slice(0, 320) + '…' : notes;
+        addStep('notes', 'Notes', escapeHtml(short));
+    }
+    if (!list.children.length) {
+        addStep('empty', 'Empty', 'No fields filled — add namespace, models, or notes.');
+    }
+}
+
+function openSaveConfirmModal() {
+    const payload = buildLogPayload();
+    const status = document.getElementById('logStatus');
+    status.className = 'feedback-msg mt-3';
+    if (!payloadHasMinimum(payload)) {
+        status.classList.remove('d-none', 'is-ok');
+        status.classList.add('is-error');
+        status.textContent = 'Add namespace, models, repos, stack, or notes first.';
+        return;
+    }
+    renderSaveTimeline(payload);
+    const modal = document.getElementById('saveConfirmModal');
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeSaveConfirmModal() {
+    const modal = document.getElementById('saveConfirmModal');
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
 }
 
 function buildLogPayload() {
@@ -366,13 +516,77 @@ function buildLogPayload() {
     return payload;
 }
 
-document.getElementById('btnSync').addEventListener('click', saveUpdate);
+document.getElementById('btnSync').addEventListener('click', openSaveConfirmModal);
+document.getElementById('saveConfirmCancel').addEventListener('click', closeSaveConfirmModal);
+document.getElementById('saveConfirmBackdrop').addEventListener('click', closeSaveConfirmModal);
+document.getElementById('saveConfirmOk').addEventListener('click', () => {
+    closeSaveConfirmModal();
+    saveUpdate();
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSaveConfirmModal();
+});
 document.getElementById('modeNew').addEventListener('change', onModeChange);
 document.getElementById('modeEdit').addEventListener('change', onModeChange);
 document.getElementById('btnLoadEntry').addEventListener('click', loadSelectedEntry);
+document.getElementById('btnDeleteEntry').addEventListener('click', deleteSelectedEntry);
+document.getElementById('btnParseNl').addEventListener('click', parseNotesIntoForm);
 document.getElementById('btnSend').addEventListener('click', sendChat);
 document.getElementById('btnClearChat').addEventListener('click', clearChat);
 document.getElementById('btnLookup').addEventListener('click', runLookup);
+
+function flashFilled(ids) {
+    ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('just-filled');
+        setTimeout(() => el.classList.remove('just-filled'), 2200);
+    });
+}
+
+function fillFormFromEntry(d, { merge = false } = {}) {
+    const flashed = [];
+    function setText(id, val) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const s = val == null ? '' : String(val);
+        if (merge && !s.trim()) return;
+        if (el.value !== s) flashed.push(id);
+        el.value = s;
+    }
+    function setList(id, arr, joiner) {
+        if (merge && (!arr || !arr.length)) return;
+        setText(id, (arr || []).join(joiner));
+    }
+    if (!merge) document.getElementById('entryId').value = d.entry_id || '';
+    setText('summary', d.summary || '');
+    setList('repos', d.repos, ', ');
+    setList('links', d.links, ', ');
+    setList('tags', d.tags, ', ');
+    setText('pythonVersion', d.python_version || '');
+    setText('tensorflowVersion', d.tensorflow_version || '');
+    setList('mlModels', d.ml_models, '\n');
+    setText('workDate', d.work_date || '');
+    setText('branch', d.branch || '');
+    const dep = document.getElementById('deployed');
+    const depVal = typeof d.deployed === 'string' ? d.deployed
+                 : d.deployed === true ? 'deployed'
+                 : d.deployed === false ? 'not_deployed'
+                 : '';
+    if (!(merge && !depVal)) {
+        if (dep.value !== (depVal || '')) flashed.push('deployed');
+        dep.value = depVal || '';
+    }
+    setText('cluster', d.cluster || '');
+    setText('namespace', d.namespace || '');
+    const stackBox = document.getElementById('stackOptional');
+    if (stackBox) {
+        const hasStack = !!(d.python_version || d.tensorflow_version);
+        if (!merge) stackBox.open = hasStack;
+        else if (hasStack) stackBox.open = true;
+    }
+    return flashed;
+}
 
 function onModeChange() {
     const edit = document.getElementById('modeEdit').checked;
@@ -391,8 +605,9 @@ async function refreshEntryList() {
         for (const r of rows) {
             const opt = document.createElement('option');
             opt.value = r.entry_id;
-            const stack = [r.python_version && ('py'+r.python_version), r.tensorflow_version && ('tf'+r.tensorflow_version)].filter(Boolean).join(' ');
-            opt.textContent = (r.work_date || '?') + ' · ' + stack + ' — ' + (r.summary || '(no summary)').slice(0, 56);
+            const where = r.namespace || r.cluster || [r.python_version && ('py'+r.python_version), r.tensorflow_version && ('tf'+r.tensorflow_version)].filter(Boolean).join(' ');
+            const models = (r.ml_models || []).slice(0, 2).join(', ');
+            opt.textContent = (r.work_date || '?') + ' · ' + (where || '—') + ' — ' + (models || (r.summary || '(no summary)')).slice(0, 56);
             sel.appendChild(opt);
         }
     } catch (_) {}
@@ -410,24 +625,7 @@ async function loadSelectedEntry() {
         const res = await fetch('/api/entry/' + encodeURIComponent(id));
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const d = await res.json();
-        document.getElementById('entryId').value = d.entry_id || '';
-        document.getElementById('summary').value = d.summary || '';
-        document.getElementById('repos').value = (d.repos || []).join(', ');
-        document.getElementById('links').value = (d.links || []).join(', ');
-        document.getElementById('tags').value = (d.tags || []).join(', ');
-        document.getElementById('pythonVersion').value = d.python_version || '';
-        document.getElementById('tensorflowVersion').value = d.tensorflow_version || '';
-        document.getElementById('mlModels').value = (d.ml_models || []).join('\n');
-        document.getElementById('workDate').value = d.work_date || '';
-        document.getElementById('branch').value = d.branch || '';
-        const dep = document.getElementById('deployed');
-        const depVal = typeof d.deployed === 'string' ? d.deployed
-                     : d.deployed === true ? 'deployed'
-                     : d.deployed === false ? 'not_deployed'
-                     : '';
-        dep.value = depVal || '';
-        document.getElementById('cluster').value = d.cluster || '';
-        document.getElementById('namespace').value = d.namespace || '';
+        fillFormFromEntry(d);
 
         // Banner: show which entry is being edited + which fields had values
         document.getElementById('editBannerId').textContent = d.entry_id || '—';
@@ -499,41 +697,124 @@ async function saveUpdate() {
         status.textContent = e.message || 'Save failed';
     }
     btn.disabled = false;
-    btn.textContent = 'Save entry';
+    btn.textContent = 'Review & save';
     refreshEntryList();
+    if (typeof refreshMemStat === 'function') refreshMemStat();
+}
+
+async function parseNotesIntoForm() {
+    const btn = document.getElementById('btnParseNl');
+    const status = document.getElementById('logStatus');
+    const text = document.getElementById('nlSource').value.trim();
+    status.className = 'feedback-msg mt-3';
+    if (text.length < 8) {
+        status.classList.remove('d-none', 'is-ok');
+        status.classList.add('is-error');
+        status.textContent = 'Paste a bit more detail first.';
+        return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Parsing…';
+    try {
+        const res = await fetch('/api/parse', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : (data.detail?.[0]?.msg || res.statusText));
+        const flashed = fillFormFromEntry(data, { merge: true });
+        flashFilled(flashed);
+        const filled = (data.filled || []).join(', ') || 'nothing structured';
+        const unfilled = (data.unfilled || []).join(', ') || 'none';
+        status.classList.remove('d-none', 'is-error');
+        status.classList.add('is-ok');
+        status.textContent = 'Filled: ' + filled + '. Still blank: ' + unfilled + '. Review, then Save.';
+    } catch (e) {
+        status.classList.remove('d-none', 'is-ok');
+        status.classList.add('is-error');
+        status.textContent = e.message || 'Parse failed';
+    }
+    btn.disabled = false;
+    btn.textContent = 'Fill form';
+}
+
+async function deleteEntryById(id) {
+    const res = await fetch('/api/entry/' + encodeURIComponent(id), { method: 'DELETE' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : (data.detail?.[0]?.msg || res.statusText));
+    const loaded = document.getElementById('entryId').value.trim();
+    if (loaded === id) {
+        document.getElementById('entryId').value = '';
+        document.getElementById('modeNew').checked = true;
+        onModeChange();
+    }
+    await refreshEntryList();
+    if (typeof refreshMemStat === 'function') refreshMemStat();
+    return data;
+}
+
+async function deleteSelectedEntry() {
+    const id = document.getElementById('entryPick').value || document.getElementById('entryId').value.trim();
+    const status = document.getElementById('logStatus');
+    status.className = 'feedback-msg mt-3';
+    if (!id) {
+        status.classList.remove('d-none', 'is-ok');
+        status.classList.add('is-error');
+        status.textContent = 'Load an entry first, then Delete.';
+        return;
+    }
+    if (!confirm('Delete this log from memory? This cannot be undone.')) return;
+    try {
+        await deleteEntryById(id);
+        status.classList.remove('d-none', 'is-error');
+        status.classList.add('is-ok');
+        status.textContent = 'Deleted · ' + id;
+        setTimeout(() => status.classList.add('d-none'), 2500);
+    } catch (e) {
+        status.classList.remove('d-none', 'is-ok');
+        status.classList.add('is-error');
+        status.textContent = e.message || 'Delete failed';
+    }
 }
 
 async function runLookup() {
+    const ns = document.getElementById('lookupNs').value.trim();
+    const model = document.getElementById('lookupModel').value.trim();
     const py = document.getElementById('lookupPy').value.trim();
     const tf = document.getElementById('lookupTf').value.trim();
     const body = document.getElementById('lookupBody');
     const emptyEl = document.getElementById('lookupEmpty');
     body.innerHTML = '';
     emptyEl.textContent = '';
-    if (!py && !tf) {
-        emptyEl.textContent = 'Fill at least one stack field.';
+    if (!py && !tf && !ns && !model) {
+        emptyEl.textContent = 'Fill namespace, model, or a stack field.';
         return;
     }
     const qp = new URLSearchParams();
     qp.set('limit', '120');
+    if (ns) qp.set('ns', ns);
+    if (model) qp.set('model', model);
     if (py) qp.set('python', py);
     if (tf) qp.set('tensorflow', tf);
     const res = await fetch('/api/match?' + qp.toString());
     const rows = await res.json();
     if (!rows.length) {
-        emptyEl.textContent = 'No rows match those normalized versions.';
+        emptyEl.textContent = 'No rows match those filters.';
         return;
     }
     for (const r of rows) {
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td class="tiny">${escapeHtml(r.work_date || '—')}</td>
-            <td class="tiny">${escapeHtml((r.repos || []).slice(0, 3).join(', ') || '—')}</td>
+            <td class="tiny">${escapeHtml(r.namespace || r.cluster || '—')}</td>
             <td class="tiny">${escapeHtml((r.ml_models || []).join(', ') || '—')}</td>
-            <td class="tiny mono">${escapeHtml(r.python_norm || '—')}</td>
-            <td class="tiny mono">${escapeHtml(r.tensorflow_norm || '—')}</td>
+            <td class="tiny">${escapeHtml(r.branch || '—')}</td>
             <td class="tiny">${escapeHtml(deployLabel(r.deployed) === 'Unknown' ? '—' : deployLabel(r.deployed))}</td>
-            <td><button type="button" class="btn btn-outline-light btn-sm py-0 px-2 tiny use-row" data-id="${escapeAttr(r.entry_id)}">Edit</button></td>
+            <td class="text-nowrap">
+                <button type="button" class="btn btn-outline-light btn-sm py-0 px-2 tiny use-row" data-id="${escapeAttr(r.entry_id)}">Edit</button>
+                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 tiny del-row" data-id="${escapeAttr(r.entry_id)}">Delete</button>
+            </td>
         `;
         body.appendChild(tr);
     }
@@ -542,11 +823,25 @@ async function runLookup() {
             switchToWorkspaceEdit(b.dataset.id);
         });
     });
+    body.querySelectorAll('.del-row').forEach(b => {
+        b.addEventListener('click', async () => {
+            const id = b.dataset.id;
+            if (!id) return;
+            if (!confirm('Delete this log from memory? This cannot be undone.')) return;
+            try {
+                await deleteEntryById(id);
+                b.closest('tr')?.remove();
+                const emptyEl = document.getElementById('lookupEmpty');
+                if (!document.getElementById('lookupBody').children.length) {
+                    emptyEl.textContent = 'No rows left for those filters.';
+                }
+            } catch (e) {
+                alert(e.message || 'Delete failed');
+            }
+        });
+    });
 }
 
-function escapeHtml(s) {
-    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-}
 function escapeAttr(s) {
     return String(s ?? '').replace(/"/g,'&quot;');
 }
@@ -566,22 +861,27 @@ function renderStructuredCard(s) {
     const box = document.createElement('div');
     box.className = 'structured-card mt-1';
     const dep = deployLabel(s.deployed);
-    const entryIds = (s.entry_ids && s.entry_ids.length) ? s.entry_ids.join(', ') : '';
+    const miss = /not in these logs|no matching/i.test((s.headline || '') + ' ' + (s.summary || ''));
+    if (miss) {
+        box.classList.add('d-none');
+        return box;
+    }
     const rows = [
-        ['Headline', s.headline || '—'],
-        ['Details', s.details || '—'],
-        ['Python', s.python_version || '—'],
-        ['TensorFlow', s.tensorflow_version || '—'],
-        ['Models / services', (s.models && s.models.length) ? s.models.join(', ') : '—'],
-        ['Work dates', (s.work_dates && s.work_dates.length) ? s.work_dates.join(', ') : '—'],
-        ['Repos', (s.repos && s.repos.length) ? s.repos.join(', ') : '—'],
-        ['Branch', s.branch || '—'],
-        ['Deploy status', dep],
-        ['Cluster', s.cluster || '—'],
-        ['Namespace', s.namespace || '—'],
-        ['Links', (s.links && s.links.length) ? s.links.join('\n') : '—'],
-    ];
-    if (entryIds) rows.push(['Source entries', entryIds]);
+        ['Namespace', s.namespace],
+        ['Environment / cluster', s.cluster],
+        ['Deploy status', (s.deployed ? dep : '')],
+        ['Models', (s.models && s.models.length) ? s.models.join(', ') : ''],
+        ['Branch', s.branch],
+        ['Work dates', (s.work_dates && s.work_dates.length) ? s.work_dates.join(', ') : ''],
+        ['Repos', (s.repos && s.repos.length) ? s.repos.join(', ') : ''],
+        ['Python', s.python_version],
+        ['TensorFlow', s.tensorflow_version],
+        ['Links', (s.links && s.links.length) ? s.links.join('\n') : ''],
+    ].filter(([, v]) => v && String(v).trim() && String(v).trim() !== '—' && String(v).trim() !== 'Unknown');
+    if (!rows.length) {
+        box.classList.add('d-none');
+        return box;
+    }
     const dl = document.createElement('dl');
     dl.className = 'row structured-dl mb-0';
     for (const [k, v] of rows) {
@@ -602,6 +902,12 @@ function renderStructuredCard(s) {
 function appendChatBubble(role, bodyEl, extraClass = '') {
     const wrap = document.createElement('div');
     wrap.className = 'chat-msg ' + (role === 'user' ? 'chat-msg-user' : 'chat-msg-ai');
+    if (role === 'assistant') {
+        const who = document.createElement('div');
+        who.className = 'chat-sender-label';
+        who.textContent = 'Edith';
+        wrap.appendChild(who);
+    }
     const inner = document.createElement('div');
     inner.className = 'chat-bubble' + (extraClass ? ' ' + extraClass : '');
     inner.appendChild(bodyEl);
@@ -636,10 +942,10 @@ function createAssistantSlot() {
     // Thinking panel (collapsible)
     const thinkDetails = document.createElement('details');
     thinkDetails.className = 'collapsible-panel thinking-panel mt-2';
-    thinkDetails.open = true;
+    thinkDetails.open = false;
     const thinkSummary = document.createElement('summary');
     thinkSummary.className = 'collapsible-summary';
-    thinkSummary.innerHTML = '<span class="cp-chev">▾</span><span class="cp-label">Thinking</span><span class="cp-meta tiny muted">streaming…</span>';
+    thinkSummary.innerHTML = '<span class="cp-chev">▸</span><span class="cp-label">Reasoning</span><span class="cp-meta tiny muted">optional · streaming</span>';
     thinkDetails.appendChild(thinkSummary);
     const thinkBody = document.createElement('div');
     thinkBody.className = 'thinking-body';
@@ -723,6 +1029,7 @@ function finalizeAssistantSlot(slot, data) {
     // Friendly summary
     const summaryText = (s.summary && s.summary.trim()) || data.answer || data.summary || '';
     slot.summaryWrap.textContent = summaryText;
+    slot.summaryWrap.classList.add('answer-summary-body');
     slot.summaryWrap.classList.remove('d-none');
 
     // If no thinking was captured, hide the panel
@@ -770,18 +1077,18 @@ function assistantTranscriptFromFinal(data) {
     const s = data.structured || {};
     const summary = (s.summary || data.summary || data.answer || '').trim();
     let block = summary;
+    if (s.namespace) block += '\nNamespace: ' + s.namespace;
+    if (s.cluster) block += '\nEnvironment / cluster: ' + s.cluster;
+    block += '\nDeploy status: ' + deployLabel(s.deployed);
     const md = (s.models && s.models.length) ? s.models.join(', ') : '';
     if (md) block += '\nModels: ' + md;
+    if (s.branch) block += '\nBranch: ' + s.branch;
     const wd = (s.work_dates && s.work_dates.length) ? s.work_dates.join(', ') : '';
     if (wd) block += '\nDates: ' + wd;
     const rp = (s.repos && s.repos.length) ? s.repos.join(', ') : '';
     if (rp) block += '\nRepos: ' + rp;
     if (s.python_version) block += '\nPython: ' + s.python_version;
     if (s.tensorflow_version) block += '\nTensorFlow: ' + s.tensorflow_version;
-    if (s.branch) block += '\nBranch: ' + s.branch;
-    block += '\nDeploy status: ' + deployLabel(s.deployed);
-    if (s.cluster) block += '\nCluster: ' + s.cluster;
-    if (s.namespace) block += '\nNamespace: ' + s.namespace;
     const lk = (s.links && s.links.length) ? s.links.join(', ') : '';
     if (lk) block += '\nLinks: ' + lk;
     return block.trim();
@@ -870,6 +1177,29 @@ document.getElementById('chatInput').addEventListener('keydown', (e) => {
     }
 });
 
+function applyLookupVisibility() {
+    const box = document.getElementById('toggleLookup');
+    const on = !!(box && box.checked);
+    document.body.classList.toggle('show-lookup', on);
+    try { localStorage.setItem('edithShowLookup', on ? '1' : '0'); } catch (_) {}
+    if (!on) {
+        const lookupPane = document.getElementById('pane-lookup');
+        if (lookupPane && lookupPane.classList.contains('active')) {
+            const ws = document.querySelector('button.side-nav-btn[data-bs-target="#pane-workspace"]');
+            if (ws) bootstrap.Tab.getOrCreateInstance(ws).show();
+        }
+    }
+}
+(function initLookupToggle() {
+    const box = document.getElementById('toggleLookup');
+    if (!box) return;
+    try {
+        box.checked = localStorage.getItem('edithShowLookup') === '1';
+    } catch (_) {}
+    box.addEventListener('change', applyLookupVisibility);
+    applyLookupVisibility();
+})();
+
 refreshEntryList();
 
 async function refreshMemStat() {
@@ -881,9 +1211,10 @@ async function refreshMemStat() {
             const latest = rows[0];
             document.getElementById('railLatestDate').textContent =
                 (latest.work_date || '—') +
-                (latest.python_version ? ' · py' + latest.python_version : '') +
-                (latest.tensorflow_version ? ' · tf' + latest.tensorflow_version : '');
-            const summary = (latest.summary || (latest.repos || []).join(', ') || latest.entry_id || '').slice(0, 110);
+                (latest.namespace ? ' · ' + latest.namespace : '') +
+                (latest.cluster && !latest.namespace ? ' · ' + latest.cluster : '');
+            const models = (latest.ml_models || []).slice(0, 3).join(', ');
+            const summary = (models || latest.summary || (latest.repos || []).join(', ') || latest.entry_id || '').slice(0, 110);
             document.getElementById('railLatestSummary').textContent = summary || '—';
         }
     } catch (_) {

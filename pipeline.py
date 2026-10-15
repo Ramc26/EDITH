@@ -5,7 +5,7 @@ from datetime import date, datetime
 from typing import Any, List, Tuple
 
 import chromadb
-from langchain_ollama import OllamaEmbeddings
+from langchain_openai import OpenAIEmbeddings
 
 from helpers import (
     env_int,
@@ -17,6 +17,7 @@ from helpers import (
     normalize_python_version,
     normalize_tensorflow_version,
     project_root,
+    require_openai_key,
 )
 from models import MatchRow, MemoryEntrySummary, RetrievalHit, WorkUpdate
 
@@ -24,8 +25,79 @@ _chroma_path = project_root() / "chroma_db"
 chroma_client = chromadb.PersistentClient(path=str(_chroma_path))
 collection = chroma_client.get_or_create_collection(name="edith_memory")
 
-embeddings_model = OllamaEmbeddings(model=env_str("EDITH_OLLAMA_EMBED_MODEL", "nomic-embed-text"))
 SEARCH_TOP_K = env_int("EDITH_SEARCH_TOP_K", 6)
+_embeddings_model: OpenAIEmbeddings | None = None
+_embed_compat_checked = False
+
+
+def _embeddings() -> OpenAIEmbeddings:
+    global _embeddings_model
+    if _embeddings_model is None:
+        _embeddings_model = OpenAIEmbeddings(
+            model=env_str("EDITH_OPENAI_EMBED_MODEL", "text-embedding-3-small"),
+            openai_api_key=require_openai_key(),
+        )
+    return _embeddings_model
+
+
+def _stored_embedding_dim() -> int | None:
+    try:
+        got = collection.get(include=["embeddings"], limit=1)
+    except Exception:
+        return None
+    if not (got.get("ids") or []):
+        return None
+    embs = got.get("embeddings")
+    if embs is None:
+        return None
+    row = embs[0] if len(embs) else None
+    if row is None:
+        return None
+    try:
+        return len(row)
+    except TypeError:
+        return None
+
+
+def _ensure_embed_compat() -> None:
+    """Re-index Chroma if we switched embedding models (dimension changed)."""
+    global collection, _embed_compat_checked
+    if _embed_compat_checked:
+        return
+    _embed_compat_checked = True
+    stored = _stored_embedding_dim()
+    if stored is None:
+        return
+    try:
+        probe = _embeddings().embed_query("edith embed dim probe")
+    except Exception as ex:
+        log.warning("Could not probe OpenAI embeddings: %s", ex)
+        return
+    if len(probe) == stored:
+        return
+    log.warning(
+        "Embedding dimension changed (%s → %s). Re-indexing existing memories for OpenAI.",
+        stored,
+        len(probe),
+    )
+    raw = collection.get(include=["documents", "metadatas"])
+    ids = raw.get("ids") or []
+    docs = raw.get("documents") or []
+    metas = list(raw.get("metadatas") or [])
+    chroma_client.delete_collection("edith_memory")
+    collection = chroma_client.get_or_create_collection(name="edith_memory")
+    if not ids:
+        return
+    clean_docs = [d if isinstance(d, str) else str(d or "") for d in docs]
+    clean_metas = [dict(m or {}) for m in metas]
+    vectors = _embeddings().embed_documents(clean_docs)
+    collection.add(
+        ids=list(ids),
+        embeddings=vectors,
+        documents=clean_docs,
+        metadatas=clean_metas,
+    )
+    log.info("Re-indexed %s memories.", len(ids))
 
 
 def _deployed_str(update: WorkUpdate) -> str:
@@ -37,15 +109,21 @@ def _effective_summary(update: WorkUpdate) -> str:
     if s:
         return s
     parts: list[str] = []
+    if update.namespace:
+        parts.append(f"Namespace: {update.namespace}")
+    if update.cluster:
+        parts.append(f"Environment/cluster: {update.cluster}")
+    if update.ml_models:
+        parts.append("Models: " + ", ".join(update.ml_models))
+    if update.branch:
+        parts.append(f"Branch: {update.branch}")
     if update.tensorflow_version:
         parts.append(f"TensorFlow/stack: {update.tensorflow_version}")
     if update.python_version:
         parts.append(f"Python: {update.python_version}")
-    if update.ml_models:
-        parts.append("Models/services: " + ", ".join(update.ml_models))
     if update.repos:
         parts.append("Repos: " + ", ".join(update.repos))
-    return "; ".join(parts) if parts else "Work log entry"
+    return "; ".join(parts) if parts else "Deploy log entry"
 
 
 def _stack_norm(update: WorkUpdate) -> tuple[str, str]:
@@ -83,16 +161,16 @@ def _doc_for_embedding(update: WorkUpdate, work_date_str: str, summary: str, py_
     branch = update.branch or "n/a"
     return (
         f"Work date: {work_date_str}.\n"
+        f"Namespace: {ns}.\n"
+        f"Cluster: {cluster}.\n"
+        f"Deploy status: {dep}.\n"
+        f"Models: {models}.\n"
+        f"Branch: {branch}.\n"
+        f"Repos: {repos}.\n"
         f"Python (normalized): {py_n or 'n/a'}.\n"
         f"TensorFlow (normalized): {tf_n or 'n/a'}.\n"
-        f"Repos: {repos}.\n"
-        f"Branch: {branch}.\n"
-        f"Models/services: {models}.\n"
         f"Tags: {tags}.\n"
         f"Links: {links}.\n"
-        f"Deploy status: {dep}.\n"
-        f"Cluster: {cluster}.\n"
-        f"Namespace: {ns}.\n"
         f"Summary: {summary}"
     )
 
@@ -128,6 +206,7 @@ def _metadata_for_update(
 
 
 def save_to_memory(update: WorkUpdate) -> str:
+    _ensure_embed_compat()
     work_date = update.work_date or date.today()
     work_date_str = work_date.isoformat()
     now = datetime.now().isoformat(timespec="seconds")
@@ -144,7 +223,7 @@ def save_to_memory(update: WorkUpdate) -> str:
     doc_text = _doc_for_embedding(update, work_date_str, summary, py_n, tf_n)
     meta = _metadata_for_update(update, work_date_str, summary, py_n, tf_n, now, now)
 
-    vector = embeddings_model.embed_query(doc_text)
+    vector = _embeddings().embed_query(doc_text)
 
     if update.entry_id:
         got = collection.get(ids=[update.entry_id], include=["metadatas"])
@@ -252,9 +331,10 @@ def _hit_from_row(
 
 
 def search_memory(query: str, n_results: int | None = None) -> Tuple[str, List[RetrievalHit]]:
+    _ensure_embed_compat()
     k = n_results if n_results is not None else SEARCH_TOP_K
     log.info("Searching memory for: %s", query[:80])
-    query_vector = embeddings_model.embed_query(query)
+    query_vector = _embeddings().embed_query(query)
 
     results = collection.query(
         query_embeddings=[query_vector],
@@ -304,9 +384,17 @@ def search_memory(query: str, n_results: int | None = None) -> Tuple[str, List[R
     return "\n".join(blocks), hits
 
 
-def match_stack(python_query: str | None, tensorflow_query: str | None, limit: int = 80) -> List[MatchRow]:
+def match_stack(
+    python_query: str | None,
+    tensorflow_query: str | None,
+    limit: int = 80,
+    namespace: str | None = None,
+    model: str | None = None,
+) -> List[MatchRow]:
     want_py = normalize_python_version(python_query) if python_query else ""
     want_tf = normalize_tensorflow_version(tensorflow_query) if tensorflow_query else ""
+    want_ns = (namespace or "").strip().lower()
+    want_model = (model or "").strip().lower()
 
     raw = collection.get(include=["metadatas"], limit=min(500, max(limit, 120)))
     ids = raw.get("ids") or []
@@ -321,14 +409,19 @@ def match_stack(python_query: str | None, tensorflow_query: str | None, limit: i
             continue
         if want_tf and tn != want_tf:
             continue
-        if want_py or want_tf:
-            pass
-        else:
+        row_ns = str(mm.get("namespace") or "").strip().lower()
+        if want_ns and (not row_ns or want_ns not in row_ns):
+            continue
+        models = _meta_list(mm.get("ml_models"))
+        if want_model:
+            model_blob = " ".join(models).lower()
+            if want_model not in model_blob:
+                continue
+        if not (want_py or want_tf or want_ns or want_model):
             continue
 
         repos = _meta_list(mm.get("repos"))
         links = _meta_list(mm.get("links"))
-        models = _meta_list(mm.get("ml_models"))
 
         raw_dep = mm.get("deploy_status") or mm.get("deployed") or ""
         out.append(
@@ -361,13 +454,15 @@ def match_rows_to_hits(rows: List[MatchRow]) -> List[RetrievalHit]:
         doc = (
             f"Summary: {r.summary}\n"
             f"Work date: {r.work_date}\n"
+            f"Namespace: {r.namespace or 'n/a'}\n"
+            f"Cluster: {r.cluster or 'n/a'}\n"
+            f"Deploy status: {r.deployed or 'unknown'}\n"
+            f"Models: {', '.join(r.ml_models) or 'none'}\n"
+            f"Branch: {r.branch or 'n/a'}\n"
+            f"Repos: {', '.join(r.repos) or 'none'}\n"
             f"Python (normalized): {r.python_norm or 'n/a'}\n"
             f"TensorFlow (normalized): {r.tensorflow_norm or 'n/a'}\n"
-            f"Repos: {', '.join(r.repos) or 'none'}\n"
-            f"Branch: {r.branch or 'n/a'}\n"
-            f"Models/services: {', '.join(r.ml_models) or 'none'}\n"
-            f"Links: {', '.join(r.links) or 'none'}\n"
-            f"Deploy status: {r.deployed or 'unknown'}"
+            f"Links: {', '.join(r.links) or 'none'}"
         )
         hits.append(
             RetrievalHit(
@@ -402,20 +497,26 @@ def list_memory_entries(limit: int = 40) -> List[MemoryEntrySummary]:
         summary = str(mm.get("summary", ""))
         wd = str(mm.get("work_date", ""))
         repos = _meta_list(mm.get("repos"))
+        models = _meta_list(mm.get("ml_models"))
         py_v = _meta_pick_str(mm, "python_version")
         tf_v = _meta_pick_str(mm, "tensorflow_version")
         pn, tn = _resolve_stack_from_meta(mm)
         pv = py_v or pn
         tv = tf_v or tn
+        raw_dep = mm.get("deploy_status") or mm.get("deployed") or ""
         rows.append(
             MemoryEntrySummary(
                 entry_id=eid,
                 work_date=wd,
                 summary=summary[:240] + ("…" if len(summary) > 240 else ""),
                 repos=repos,
+                ml_models=models,
                 branch=str(mm.get("branch", "") or ""),
                 python_version=pv,
                 tensorflow_version=tv,
+                cluster=str(mm.get("cluster", "") or ""),
+                namespace=str(mm.get("namespace", "") or ""),
+                deployed=normalize_deploy_status(raw_dep),
                 logged_at=str(mm.get("logged_at", "")),
                 updated_at=str(mm.get("updated_at", "")),
             )
@@ -426,6 +527,18 @@ def list_memory_entries(limit: int = 40) -> List[MemoryEntrySummary]:
 
     rows.sort(key=sort_key, reverse=True)
     return rows[:limit]
+
+
+def delete_memory_entry(entry_id: str) -> str:
+    eid = (entry_id or "").strip()
+    if not eid:
+        raise ValueError("Unknown entry")
+    got = collection.get(ids=[eid], include=["metadatas"])
+    if not got.get("ids"):
+        raise ValueError("Unknown entry")
+    log.info("Deleting EDITH memory id=%s", eid)
+    collection.delete(ids=[eid])
+    return eid
 
 
 def get_memory_entry(entry_id: str) -> dict[str, Any]:

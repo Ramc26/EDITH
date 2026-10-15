@@ -3,10 +3,13 @@ import os
 import re
 from pathlib import Path
 
+from dotenv import load_dotenv
 from rich.console import Console
 from rich.logging import RichHandler
 
 console = Console()
+
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 
 def setup_logging() -> logging.Logger:
@@ -31,6 +34,26 @@ def project_root() -> Path:
 def env_str(key: str, default: str) -> str:
     v = os.environ.get(key)
     return v.strip() if v and v.strip() else default
+
+
+def openai_api_key() -> str:
+    """OPENAI_API_KEY or EDITH_OPENAI_API_KEY from env / .env. Never log this."""
+    for key in ("EDITH_OPENAI_API_KEY", "OPENAI_API_KEY"):
+        v = os.environ.get(key)
+        if v and v.strip():
+            return v.strip()
+    return ""
+
+
+def require_openai_key() -> str:
+    k = openai_api_key()
+    if not k:
+        raise RuntimeError(
+            "Missing OpenAI API key. Copy .env.example to .env and set OPENAI_API_KEY."
+        )
+    if not os.environ.get("OPENAI_API_KEY"):
+        os.environ["OPENAI_API_KEY"] = k
+    return k
 
 
 def env_int(key: str, default: int) -> int:
